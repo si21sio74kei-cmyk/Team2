@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>澳門 AI 旅遊向導</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f2e9;color:#2b3a36;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+.hero{background:linear-gradient(135deg,#145c52 0%,#1f7a6b 55%,#2f9d86 100%);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 8px 24px rgba(20,92,82,.22)}
+.hero h1{margin:0 0 6px;font-size:28px;letter-spacing:1px}
+.hero p{margin:0 0 12px;color:#e7f4f0;font-size:14px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;padding:3px 11px;border-radius:999px;font-size:12px;margin-right:6px}
+.badge-warm{background:rgba(193,102,63,.92);border-color:#c1663f}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:16px;margin-top:16px}
+.panel{background:#fffdf8;border:1px solid #e4dcc9;border-radius:14px;padding:16px}
+.panel+.panel{margin-top:16px}
+.sidebar h3{margin:0 0 12px;color:#145c52;font-size:17px}
+.label{display:block;font-size:13px;color:#5d7068;margin-bottom:5px}
+select,input{width:100%;padding:9px 10px;border:1px solid #d8cfba;border-radius:9px;background:#fff;color:#2b3a36;font-size:14px;font-family:inherit}
+button{border:none;border-radius:9px;cursor:pointer;padding:9px 14px;font-family:inherit;font-size:14px}
+.primary{background:#1f7a6b;color:#fff;font-weight:600;width:100%;margin-top:12px}
+.icon-btn{background:#e8f2ee;color:#145c52;font-size:18px;width:42px;height:38px;padding:0;flex:0 0 42px}
+.icon-btn:hover,.primary:hover{filter:brightness(1.07)}
+.caption{color:#7a8b83;font-size:12px;margin:6px 0}
+.status-card{border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6;margin-top:10px}
+.status-online{background:#e6f2ec;border:1px solid #9bc9b4;color:#145c52}
+.status-offline{background:#f7ebe0;border:1px solid #e0b795;color:#8a4a26}
+.divider{height:1px;background:#e8e0cd;margin:14px 0}
+.section-title{font-size:19px;color:#145c52;border-left:5px solid #c1663f;padding-left:10px;margin:0 0 4px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.field{flex:1;min-width:140px}
+.warn{background:#f7ebe0;border:1px solid #e0b795;color:#8a4a26;border-radius:9px;padding:10px 12px;margin-top:12px;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+.metric{background:#fff;border:1px solid #e4dcc9;border-left:4px solid #c1663f;border-radius:10px;padding:8px;text-align:center}
+.metric .lab{color:#7a8b83;font-size:11px}
+.metric .val{color:#145c52;font-size:22px;font-weight:700;line-height:1.2}
+.metric .unit{color:#9aa79f;font-size:11px}
+.timeline{background:#fff;border:1px solid #e4dcc9;border-radius:12px;padding:10px 14px}
+.step{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #ece4d3}
+.step:last-child{border-bottom:none}
+.dot{flex:0 0 24px;height:24px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.step-text{flex:1;font-size:13px}
+.step-time{color:#9a8874;font-size:12px;white-space:nowrap}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.spot{background:#fff;border:1px solid #e4dcc9;border-top:4px solid #1f7a6b;border-radius:12px;padding:14px}
+.spot h4{margin:0 0 4px;color:#145c52;font-size:15px}
+.meta{color:#c1663f;font-size:12px}
+.desc{font-size:13px;color:#4a5b54;margin-top:6px}
+.stay{display:inline-block;background:#e8f2ee;color:#145c52;border-radius:8px;padding:3px 9px;font-size:12px;margin-top:9px}
+.tip{color:#8a7a63;font-size:12px;margin-top:8px}
+.itin-item{display:flex;gap:10px;background:#fff;border:1px solid #e4dcc9;border-left:4px solid #1f7a6b;border-radius:10px;padding:9px 11px;margin-bottom:8px}
+.it-time{flex:0 0 70px;color:#145c52;font-weight:700;font-size:14px}
+.it-period{display:block;color:#c1663f;font-size:11px;font-weight:400}
+.it-body{flex:1}
+.it-name{font-weight:600;font-size:13px}
+.it-stay{color:#9a8874;font-size:11px;font-weight:400;margin-left:6px}
+.it-tip{color:#6d7f78;font-size:12px;margin-top:3px}
+.it-transport{color:#2b6e8f;font-size:11px;margin-top:3px}
+.it-replaced{color:#8a4a26;background:#f7ebe0;border-radius:6px;padding:3px 8px;font-size:11px;margin-top:5px}
+.it-close{display:block;font-size:11px;color:#8a4a26;margin-top:5px;cursor:pointer}
+.emergency-box{background:#f7ebe0;border:1px solid #e0b795;border-radius:10px;padding:9px 11px;font-size:12px;color:#8a4a26;line-height:1.6;margin:10px 0}
+.replan-btn{background:#c1663f;color:#fff;font-weight:600;width:100%;margin-top:8px}
+.view{display:none}
+.view.active{display:block}
+.home-card{background:#fffdf8;border:1px solid #e4dcc9;border-top:5px solid #1f7a6b;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(20,92,82,.08)}
+.home-card h3{color:#145c52;font-size:1.15rem;margin:10px 0 8px}
+.home-card p{color:#6d7f78;font-size:13px;line-height:1.6;margin:0 0 14px}
+.home-icon{font-size:28px;color:#1f7a6b}
+.home-pick{color:#8a7a63;font-size:14px;margin:4px 0 16px}
+.nav-btn{background:#e8f2ee;color:#145c52;font-weight:600;width:100%;margin-top:6px;font-size:13px}
+.nav-btn.active{background:#1f7a6b;color:#fff}
+.back-btn{background:#e8f2ee;color:#145c52;font-weight:600;width:100%;margin-bottom:12px}
+.day-title{color:#145c52;font-size:16px;margin:14px 0 8px}
+details{margin-top:12px}
+summary{cursor:pointer;color:#145c52;font-weight:600;font-size:13px}
+.msg{border:1px solid #e4dcc9;background:#fff;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13px;white-space:pre-wrap}
+.msg b{color:#145c52}
+.chat-log{max-height:280px;overflow:auto;margin:10px 0}
+.chat-row{display:flex;gap:8px}
+.chat-row input{flex:1}
+.chat-row button{background:#2b6e8f;color:#fff;font-weight:600}
+.footer{text-align:center;color:#9aa79f;font-size:12px;padding:18px}
+.it-info{color:#2b6e8f;font-size:11px;margin-top:3px}
+.map-wrap{background:#eef5f1;border:1px solid #cfe0d8;border-radius:12px;padding:8px;margin-top:8px;max-width:480px;margin-left:auto;margin-right:auto}
+.map-wrap svg{display:block;width:100%;height:auto;max-width:460px;margin:0 auto}
+.senior-btn{background:#e8f2ee;color:#145c52;font-weight:600;width:100%;margin-top:8px}
+.export-btn{background:#1f7a6b;color:#fff;font-weight:600;width:100%;margin-top:8px}
+body.senior{font-size:1.18rem}
+body.senior .hero h1{font-size:2rem}
+body.senior .section-title{font-size:1.5rem}
+body.senior .step-text,body.senior .it-name,body.senior .spot-desc{font-size:1.08rem}
+body.senior .it-tip,body.senior .it-transport,body.senior .it-info,body.senior .caption{font-size:1rem}
+body.senior button,body.senior select,body.senior input{font-size:1.05rem!important;min-height:46px}
+@media(max-width:760px){.wrap{padding:10px}.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}.hero h1{font-size:22px}.panel{padding:13px}.it-time{flex:0 0 58px}.field{min-width:120px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ============ 首页 ============ -->
+  <div id="view-home" class="view active">
+    <div class="hero">
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+        <svg width="92" height="92" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M18 88 Q50 76 82 88 L82 94 L18 94 Z" fill="#e7f4f0" opacity="0.9"/>
+          <path d="M28 84 L28 40 L34 24 L40 40 L40 84 Z" fill="#e7f4f0"/>
+          <path d="M60 84 L60 40 L66 24 L72 40 L72 84 Z" fill="#e7f4f0"/>
+          <path d="M40 84 L40 34 L50 18 L60 34 L60 84 Z" fill="#ffffff" opacity="0.95"/>
+          <rect x="45" y="46" width="10" height="16" rx="5" fill="#145c52" opacity="0.55"/>
+          <rect x="30" y="56" width="6" height="10" rx="3" fill="#145c52" opacity="0.45"/>
+          <rect x="64" y="56" width="6" height="10" rx="3" fill="#145c52" opacity="0.45"/>
+          <path d="M50 12 L53 8 L50 4 L47 8 Z" fill="#f5c4b3"/>
+        </svg>
+        <div style="flex:1;min-width:220px">
+          <h1 id="homeHeading"></h1>
+          <p id="homeSubtitle"></p>
+          <span class="badge" data-i18n="trilingual_badge"></span>
+          <span class="badge badge-warm" id="modeBadge"></span>
+        </div>
+      </div>
+    </div>
+    <div class="home-pick" id="homePick"></div>
+    <div class="row">
+      <div class="field">
+        <div class="home-card"><div class="home-icon">→</div><h3 id="homeDualTitle"></h3><p id="homeDualDesc"></p></div>
+        <button id="enterDual" class="primary"></button>
+      </div>
+      <div class="field">
+        <div class="home-card" style="border-top-color:#c1663f"><div class="home-icon" style="color:#c1663f">▦</div><h3 id="homeMultiTitle"></h3><p id="homeMultiDesc"></p></div>
+        <button id="enterMulti" class="primary"></button>
+      </div>
+    </div>
+          <div class="row" style="margin-bottom:10px">
+        <div class="field"><label class="label" data-i18n="lang_label"></label><select class="lang-select"></select></div>
+        <div class="field"><label class="label">&nbsp;</label><button class="senior-btn senior-btn-all"></button></div>
+      </div>
+  </div>
+
+  <!-- ============ 双景点模式 ============ -->
+  <div id="view-dual" class="view">
+    <button id="backFromDual" class="back-btn"></button>
+          <div class="row" style="margin-bottom:10px">
+        <div class="field"><label class="label" data-i18n="lang_label"></label><select class="lang-select"></select></div>
+        <div class="field"><label class="label">&nbsp;</label><button class="senior-btn senior-btn-all"></button></div>
+      </div>
+    <section class="panel">
+      <h2 class="section-title" data-i18n="plan_title"></h2>
+      <div class="caption" data-i18n="plan_caption"></div>
+      <div class="row" style="margin-top:12px">
+        <div class="field"><label class="label" data-i18n="from_label"></label><select id="fromSel"></select></div>
+        <button id="swapBtn" class="icon-btn" title="⇄">⇄</button>
+        <div class="field"><label class="label" data-i18n="to_label"></label><select id="toSel"></select></div>
+      </div>
+      <button id="planBtn" class="primary" data-i18n="plan_button"></button>
+      <div id="warning"></div>
+      <div id="result"></div>
+    </section>
+    <section class="panel">
+      <h2 class="section-title" id="mapTitle"></h2>
+      <div class="caption" id="mapCaption"></div>
+      <div class="map-wrap" id="mapBox"></div>
+      <div class="caption" id="mapHint"></div>
+    </section>
+  </div>
+
+  <!-- ============ 多日模式 ============ -->
+  <div id="view-multi" class="view">
+    <button id="backFromMulti" class="back-btn"></button>
+          <div class="row" style="margin-bottom:10px">
+        <div class="field"><label class="label" data-i18n="lang_label"></label><select class="lang-select"></select></div>
+        <div class="field"><label class="label">&nbsp;</label><button class="senior-btn senior-btn-all"></button></div>
+      </div>
+    <section class="panel">
+      <h2 class="section-title" id="multiTitle"></h2>
+      <div class="caption" id="multiCaption"></div>
+      <div class="row" style="margin-top:12px">
+        <div class="field"><label class="label" id="daysLabel"></label><input id="daysInput" type="number" min="1" max="7" value="3"></div>
+        <div class="field"><label class="label" id="compLabel"></label><select id="compSel"></select></div>
+        <div class="field"><label class="label" id="budgetLabel"></label><select id="budgetSel"></select></div>
+        <div class="field"><label class="label" id="paceLabel"></label><select id="paceSel"></select></div>
+      </div>
+      <div style="margin-top:10px">
+        <label class="label" id="prefLabel"></label>
+        <div id="prefBox" style="display:flex;flex-wrap:wrap;gap:6px 14px"></div>
+      </div>
+      <button id="genItinBtn" class="primary"></button>
+      <button id="replanBtn" class="replan-btn"></button>
+      <button id="exportBtn" class="export-btn"></button>
+      <div id="itinResult"></div>
+      <div class="map-wrap" id="tripMapBox" style="margin-top:12px"></div>
+    </section>
+  </div>
+
+  <!-- ============ 全局聊天 ============ -->
+  <section class="panel" style="margin-top:16px">
+    <h2 class="section-title" data-i18n="chat_title"></h2>
+    <div class="caption" id="chatCaption"></div>
+    <div id="offlineNotice" class="caption"></div>
+    <div id="chatLog" class="chat-log"></div>
+    <div class="chat-row">
+      <input id="chatInput" type="text">
+      <button id="sendBtn" data-i18n="chat_send"></button>
+    </div>
+    <details id="keyBox">
+      <summary id="keySummary"></summary>
+      <div style="margin-top:10px">
+        <input id="apiKeyInput" type="password" placeholder="OPENAI_API_KEY">
+        <input id="modelInput" value="gpt-4o-mini" style="margin-top:8px">
+        <div class="caption" id="keyHint"></div>
+      </div>
+    </details>
+    <details style="margin-top:10px">
+      <summary data-i18n="faq_title"></summary>
+      <div id="faqList" style="margin-top:10px"></div>
+    </details>
+    <div class="caption" style="margin-top:10px" data-i18n="sidebar_note"></div>
+    <div class="caption" id="dbCount"></div>
+  </section>
+
+  <div class="footer" data-i18n="footer"></div>
+</div>
+
+<script>
+const DATA = {"texts":{"zh":{"app_title":"澳门 AI 旅游向导","app_subtitle":"三语智能导览 · 步行 + 巴士路线规划 · 离线可用","trilingual_badge":"简体 / 繁體 / English","sidebar_header":"导览设置","lang_label":"界面语言","lang_help":"切换后所有文字与景点资料即时更新","default_lang_note":"默认：繁体中文","mode_title":"服务状态","mode_online":"AI 在线模式","mode_offline":"备用路线模式（离线）","mode_online_desc":"已检测到 API 密钥，AI 助手可在线回答。","mode_offline_desc":"未检测到 API 密钥或网络不可用。路线规划与常见问题均使用内建资料库，全部演示功能可用。","sidebar_db":"景点资料库","sidebar_db_count":"已收录 {n} 个中国澳门景点","sidebar_note":"本演示无需联网即可完成全部功能。","plan_title":"双景点路线规划","plan_caption":"选择出发地与目的地，立即生成步行 + 巴士路线","from_label":"出发景点","to_label":"目的景点","select_placeholder":"请选择景点","plan_button":"生成路线","swap_button":"对调","same_spot_warning":"出发景点与目的景点不能相同，请重新选择。","result_title":"为你规划的路线","stat_total":"总交通时长","stat_walk":"步行","stat_bus":"乘车","stat_wait":"候车","stat_transfers":"换乘","min_unit":"分钟","transfer_unit":"次","timeline_title":"行程明细","stay_title":"建议停留时间","stay_origin":"出发景点","stay_dest":"目的景点","spot_preview_title":"景点速览","tip_label":"小贴士","mode_walk":"步行直达","mode_walk_bus":"步行 + 巴士","route_disclaimer":"时间为内建资料库估算值，实际路况请以现场为准。","detail_toggle":"展开路线文字描述","chat_title":"AI 旅游助手","chat_caption_online":"由 AI 模型驱动，可回答中国澳门旅游相关问题","chat_caption_offline":"离线模式：回答来自内建常见问题资料库","chat_placeholder":"输入你的问题，例如：澳门有哪些必去景点？","chat_send":"发送","chat_empty":"请先输入问题。","chat_error":"AI 服务暂时不可用，已自动切换为离线回答。","assistant_label":"助手","user_label":"你","faq_title":"常见问题速查","offline_notice":"当前为离线备用模式，以下回答来自内建资料库。","footer":"中国澳门 AI 旅游向导 · 教学演示项目 · 三语实时切换","senior_mode":"适老化模式","senior_on":"适老化：开","senior_off":"适老化：关","map_title":"景点地图","map_caption":"按真实经纬度标注中国澳门各景点，点击图标查看详情","map_online":"在线地图","map_offline":"离线示意图","map_open_hours":"开放时间","map_ticket":"门票","map_online_hint":"当前为在线地图，底图由 OpenStreetMap 提供","map_offline_hint":"当前为离线示意图，位置按真实经纬度投影","export_btn":"导出行程","export_title":"导出文件","export_done":"行程已导出","home_heading":"欢迎使用澳门 AI 旅游向导","home_subtitle":"三语智能导览 · 步行与巴士路线 · 离线可用","home_pick":"请选择一种模式开始","home_dual_title":"双景点路线规划","home_dual_desc":"选择两个景点，即时生成步行 + 巴士路线、逐站停留与路径说明。","home_multi_title":"多日全程攻略规划","home_multi_desc":"按偏好生成 1–7 天时间轴行程，含交通、开放时间、紧急替换与导出。","home_enter":"进入模式","home_back":"返回首页","home_current":"当前模式","data_error":"内建资料库读取失败：{error}","plan_error":"路线规划失败：{error}","no_answer":"离线资料库暂未收录这个问题。你可以试试询问景点、路线、语言或离线模式。","step_wait":"候车约 {minutes} 分钟","step_board":"在{station}搭乘 {line}","step_ride":"乘 {line} 经过 {stops} 站，约 {minutes} 分钟","step_alight":"在{station}下车，抵达{spot}","walk_reverse":"从{frm}步行约 {minutes} 分钟至{to}","step_summary":"全程交通约 {minutes} 分钟"},"tw":{"app_title":"澳門 AI 旅遊向導","app_subtitle":"三語智能導覽 · 步行 + 巴士路線規劃 · 離線可用","trilingual_badge":"簡體 / 繁體 / English","sidebar_header":"導覽設定","lang_label":"介面語言","lang_help":"切換後所有文字與景點資料即時更新","default_lang_note":"預設：繁體中文","mode_title":"服務狀態","mode_online":"AI 在線模式","mode_offline":"備用路線模式（離線）","mode_online_desc":"已偵測到 API 金鑰，AI 助手可線上回答。","mode_offline_desc":"未偵測到 API 金鑰或網路不可用。路線規劃與常見問題均使用內建資料庫，全部演示功能可用。","sidebar_db":"景點資料庫","sidebar_db_count":"已收錄 {n} 個中國澳門景點","sidebar_note":"本演示無需連線即可完成全部功能。","plan_title":"雙景點路線規劃","plan_caption":"選擇出發地與目的地，立即產生步行 + 巴士路線","from_label":"出發景點","to_label":"目的景點","select_placeholder":"請選擇景點","plan_button":"產生路線","swap_button":"對調","same_spot_warning":"出發景點與目的景點不能相同，請重新選擇。","result_title":"為你規劃的路線","stat_total":"總交通時長","stat_walk":"步行","stat_bus":"乘車","stat_wait":"候車","stat_transfers":"換乘","min_unit":"分鐘","transfer_unit":"次","timeline_title":"行程明細","stay_title":"建議停留時間","stay_origin":"出發景點","stay_dest":"目的景點","spot_preview_title":"景點速覽","tip_label":"小貼士","mode_walk":"步行直達","mode_walk_bus":"步行 + 巴士","route_disclaimer":"時間為內建資料庫估算值，實際路況請以現場為準。","detail_toggle":"展開路線文字描述","chat_title":"AI 旅遊助手","chat_caption_online":"由 AI 模型驅動，可回答中國澳門旅遊相關問題","chat_caption_offline":"離線模式：回答來自內建常見問題資料庫","chat_placeholder":"輸入你的問題，例如：澳門有哪些必去景點？","chat_send":"傳送","chat_empty":"請先輸入問題。","chat_error":"AI 服務暫時不可用，已自動切換為離線回答。","assistant_label":"助手","user_label":"你","faq_title":"常見問題速查","offline_notice":"當前為離線備用模式，以下回答來自內建資料庫。","footer":"中國澳門 AI 旅遊向導 · 教學演示項目 · 三語即時切換","senior_mode":"適老化模式","senior_on":"適老化：開","senior_off":"適老化：關","map_title":"景點地圖","map_caption":"按真實經緯度標註中國澳門各景點，點擊圖標查看詳情","map_online":"在線地圖","map_offline":"離線示意圖","map_open_hours":"開放時間","map_ticket":"門票","map_online_hint":"當前為在線地圖，底圖由 OpenStreetMap 提供","map_offline_hint":"當前為離線示意圖，位置按真實經緯度投影","export_btn":"匯出行程","export_title":"匯出檔案","export_done":"行程已匯出","home_heading":"歡迎使用澳門 AI 旅遊向導","home_subtitle":"三語智能導覽 · 步行與巴士路線 · 離線可用","home_pick":"請選擇一種模式開始","home_dual_title":"雙景點路線規劃","home_dual_desc":"選擇兩個景點，即時產生步行 + 巴士路線、逐站停留與路徑說明。","home_multi_title":"多日全程攻略規劃","home_multi_desc":"按偏好產生 1–7 天時間軸行程，含交通、開放時間、緊急替換與匯出。","home_enter":"進入模式","home_back":"返回首頁","home_current":"當前模式","data_error":"內建資料庫讀取失敗：{error}","plan_error":"路線規劃失敗：{error}","no_answer":"離線資料庫暫未收錄這個問題。你可以試試詢問景點、路線、語言或離線模式。","step_wait":"候車約 {minutes} 分鐘","step_board":"在{station}搭乘 {line}","step_ride":"乘 {line} 經過 {stops} 站，約 {minutes} 分鐘","step_alight":"在{station}下車，抵達{spot}","walk_reverse":"從{frm}步行約 {minutes} 分鐘至{to}","step_summary":"全程交通約 {minutes} 分鐘"},"en":{"app_title":"Macao AI Travel Guide","app_subtitle":"Trilingual smart guide · Walk + Bus routing · Works offline","trilingual_badge":"简体 / 繁體 / English","sidebar_header":"Guide Settings","lang_label":"Interface Language","lang_help":"All UI text and spot details update instantly","default_lang_note":"Default: Traditional Chinese","mode_title":"Service Status","mode_online":"AI Online Mode","mode_offline":"Offline Backup Mode","mode_online_desc":"API key detected. The AI assistant can answer online.","mode_offline_desc":"No API key or no network. Routing and FAQs run entirely on the built-in dataset.","sidebar_db":"Spot Database","sidebar_db_count":"{n} tourist spots in Macao, China","sidebar_note":"This demo works fully without an internet connection.","plan_title":"Two-Spot Route Planner","plan_caption":"Pick a start and a destination to get a walk + bus route","from_label":"Starting spot","to_label":"Destination spot","select_placeholder":"Select a spot","plan_button":"Plan my route","swap_button":"Swap","same_spot_warning":"Start and destination must be different. Please choose again.","result_title":"Your planned route","stat_total":"Total travel time","stat_walk":"Walking","stat_bus":"On bus","stat_wait":"Waiting","stat_transfers":"Transfers","min_unit":"min","transfer_unit":"x","timeline_title":"Step-by-step itinerary","stay_title":"Suggested stay","stay_origin":"Starting spot","stay_dest":"Destination","spot_preview_title":"Spot highlights","tip_label":"Tip","mode_walk":"Walking route","mode_walk_bus":"Walk + Bus","route_disclaimer":"Times are estimated from the built-in network; check real-time conditions on site.","detail_toggle":"Show full route description","chat_title":"AI Travel Assistant","chat_caption_online":"Powered by an AI model for questions about Macao, China","chat_caption_offline":"Offline mode: answers from the built-in FAQ database","chat_placeholder":"Ask a question, e.g. What are the must-see spots?","chat_send":"Send","chat_empty":"Please enter a question first.","chat_error":"AI service unavailable; switched to offline answers.","assistant_label":"Assistant","user_label":"You","faq_title":"Quick FAQ","offline_notice":"Currently in offline backup mode; answers come from the built-in database.","footer":"Macao AI Travel Guide · Demo project · Instant trilingual switching","senior_mode":"Senior-friendly mode","senior_on":"Senior mode: on","senior_off":"Senior mode: off","map_title":"Attraction map","map_caption":"Real coordinates of spots in Macao, China; tap a marker for details","map_online":"Online map","map_offline":"Offline sketch","map_open_hours":"Opening hours","map_ticket":"Admission","map_online_hint":"Online map, tiles by OpenStreetMap","map_offline_hint":"Offline sketch, positions projected from real coordinates","export_btn":"Export itinerary","export_title":"Export file","export_done":"Itinerary exported","home_heading":"Welcome to Macao AI Travel Guide","home_subtitle":"Trilingual guide · Walking & bus routes · Works offline","home_pick":"Choose a mode to begin","home_dual_title":"Two-Spot Route Planner","home_dual_desc":"Pick two spots for an instant walk + bus route with stops and step-by-step directions.","home_multi_title":"Multi-Day Itinerary Planner","home_multi_desc":"Build a 1–7 day timeline with transport, opening hours, emergency swaps and export.","home_enter":"Enter mode","home_back":"Back to home","home_current":"Current mode","data_error":"Failed to load built-in data: {error}","plan_error":"Route planning failed: {error}","no_answer":"No offline entry for that yet. Try asking about spots, routes, languages or offline mode.","step_wait":"Wait about {minutes} minutes","step_board":"Board {line} at {station}","step_ride":"Ride {line} for {stops} stops, about {minutes} minutes","step_alight":"Get off at {station} and arrive at {spot}","walk_reverse":"Walk about {minutes} minutes from {frm} to {to}","step_summary":"Total travel time about {minutes} minutes"}},"langLabels":{"zh":"简体中文","tw":"繁體中文","en":"English"},"faqs":[{"q_zh":"中国澳门有哪些必去景点？","q_tw":"中國澳門有哪些必去景點？","q_en":"What are the must-see spots in Macao, China?","a_zh":"推荐大三巴牌坊、议事亭前地、大炮台、妈阁庙与官也街。前四处位于澳门半岛，可步行串联；官也街在氹仔，建议搭巴士前往。","a_tw":"推薦大三巴牌坊、議事亭前地、大炮台、媽閣廟與官也街。前四處位於澳門半島，可步行串聯；官也街在氹仔，建議搭巴士前往。","a_en":"Try the Ruins of St. Paul's, Senado Square, Mount Fortress, A-Ma Temple and Rua da Cunha. The first four are on the peninsula and walkable; Rua da Cunha is in Taipa, best reached by bus.","keywords":["必去","景点","景點","推荐","推薦","must","see","spot","attraction","澳门","澳門"]},{"q_zh":"怎么从大三巴去官也街？","q_tw":"怎麼從大三巴去官也街？","q_en":"How do I get from St. Paul's to Rua da Cunha?","a_zh":"从大三巴牌坊步行约 6 分钟到议事亭前地（新马路站），搭乘 10 路或 21A 路巴士约 20 分钟，在氹仔官也街站下车；总交通时间约 32 分钟。","a_tw":"從大三巴牌坊步行約 6 分鐘到議事亭前地（新馬路站），搭乘 10 路或 21A 路巴士約 20 分鐘，在氹仔官也街站下車；總交通時間約 32 分鐘。","a_en":"Walk about 6 minutes from the Ruins to Senado Square (Avenida Almeida Ribeiro stop), take bus 10 or 21A for about 20 minutes and get off at Taipa Rua da Cunha. Total travel time is about 32 minutes.","keywords":["大三巴","官也街","路线","路線","巴士","bus","route","怎么","怎麼","how","taipa","氹仔"]},{"q_zh":"这个向导需要联网吗？","q_tw":"這個向導需要連線嗎？","q_en":"Does this guide need an internet connection?","a_zh":"不需要。路线规划、景点资料与常见问题都读取内建资料库；只有 AI 助手的在线回答才需要网络与 API 密钥。","a_tw":"不需要。路線規劃、景點資料與常見問題都讀取內建資料庫；只有 AI 助手的線上回答才需要網路與 API 金鑰。","a_en":"No. Routing, spot details and FAQs all run on the built-in dataset. Only the AI assistant's online answers require network access and an API key.","keywords":["联网","連線","网络","網路","离线","離線","offline","network","internet","需要"]},{"q_zh":"支持哪些语言？","q_tw":"支援哪些語言？","q_en":"Which languages are supported?","a_zh":"支持简体中文、繁体中文与英文。在侧边栏的「界面语言」中选择即可实时切换，默认语言为繁体中文。","a_tw":"支援簡體中文、繁體中文與英文。在側邊欄的「介面語言」中選擇即可即時切換，預設語言為繁體中文。","a_en":"Simplified Chinese, Traditional Chinese and English. Choose under 'Interface Language' in the sidebar for instant switching. Traditional Chinese is the default.","keywords":["语言","語言","中文","英文","english","language","繁體","繁体","简体","簡體","切换","切換"]},{"q_zh":"如何启用 AI 在线回答？","q_tw":"如何啟用 AI 線上回答？","q_en":"How do I enable online AI answers?","a_zh":"设置环境变量 OPENAI_API_KEY 后重新启动应用即可启用；未设置时会自动进入离线备用模式，所有演示功能仍然可用。","a_tw":"設定環境變數 OPENAI_API_KEY 後重新啟動應用即可啟用；未設定時會自動進入離線備用模式，所有演示功能仍可用。","a_en":"Set the environment variable OPENAI_API_KEY and restart the app. Without it, the app automatically falls back to offline backup mode and every demo feature still works.","keywords":["api","key","密钥","金鑰","环境变量","環境變數","ai","在线","在線","enable","启用","啟用"]},{"q_zh":"路线是如何计算的？","q_tw":"路線是如何計算的？","q_en":"How is the route calculated?","a_zh":"系统把景点视为站点，用步行连接与巴士线路构成交通网络，以 Dijkstra 算法计算最短通行时间，并自动生成分步文字说明。","a_tw":"系統把景點視為站點，用步行連接與巴士路線構成交通網路，以 Dijkstra 演算法計算最短通行時間，並自動產生分步文字說明。","a_en":"Spots are treated as nodes in a network linked by walking paths and bus lines. A Dijkstra algorithm finds the fastest route and generates the step-by-step description automatically.","keywords":["路线","路線","规划","規劃","算法","演算法","algorithm","dijkstra","计算","計算","how","walk","巴士"]}],"spots":{"metadata":{"version":"4.0","description_zh":"中国澳门旅游内建资料库（含景点与餐饮，支持双景点规划与多日行程规划，三语字段）。","description_tw":"中國澳門旅遊內建資料庫（含景點與餐飲，支援雙景點規劃與多日行程規劃，三語欄位）。","description_en":"Built-in dataset of spots and dining in Macao, China, supporting two-spot and multi-day planning in three languages."},"spots":[{"id":"ruins_st_paul","name_zh":"大三巴牌坊","name_tw":"大三巴牌坊","name_en":"Ruins of St. Paul's","desc_zh":"圣保禄教堂遗址的前壁，是中国澳门最具代表性的地标。这座巴洛克式建筑始建于17世纪初，历经火灾后仅存立面，现为世界文化遗产「澳门历史城区」的核心景点。","desc_tw":"聖保祿教堂遺址的前壁，是中國澳門最具代表性的地標。這座巴洛克式建築始建於17世紀初，歷經火災後僅存立面，現為世界文化遺產「澳門歷史城區」的核心景點。","desc_en":"The facade of the former St. Paul's College and the most iconic landmark in Macao, China. Built in the early 17th century in Baroque style, only the facade survived a fire; it is now a core site of the Historic Centre of Macao, a UNESCO World Heritage property.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"大三巴牌坊站","station_tw":"大三巴牌坊站","station_en":"St. Paul's Stop","category_zh":"历史地标","category_tw":"歷史地標","category_en":"Historic Landmark","suggested_stay":45,"tip_zh":"清晨或黄昏光线最佳；台阶较多，建议穿舒适鞋。","tip_tw":"清晨或黃昏光線最佳；台階較多，建議穿舒適鞋。","tip_en":"Best light at sunrise or sunset; wear comfortable shoes for the stairs.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["history","photo"],"suitable_for":["couple","family","elder","solo"],"stay_time":45,"budget_level":"economy","type":"spot","walk_intensive":true,"guide_tip_zh":"台阶较多，带小朋友或长辈请放慢脚步。","guide_tip_tw":"台階較多，帶小朋友或長輩請放慢腳步。","guide_tip_en":"Many steps here; slow down with children or seniors.","lat":22.1974,"lng":113.5405,"open_hours_zh":"全天开放（外观）","open_hours_tw":"全天開放（外觀）","open_hours_en":"Open all day (exterior)","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"senado_square","name_zh":"议事亭前地","name_tw":"議事亭前地","name_en":"Senado Square","desc_zh":"中国澳门历史城区的中心广场，以葡式碎石波浪纹铺地闻名。四周环绕着民政总署大楼、玫瑰堂等葡式建筑，是感受中葡文化交融的最佳地点。","desc_tw":"中國澳門歷史城區的中心廣場，以葡式碎石波浪紋鋪地聞名。四周環繞著民政總署大樓、玫瑰堂等葡式建築，是感受中葡文化交融的最佳地點。","desc_en":"The central square of the Historic Centre in Macao, China, famous for its Portuguese-style wave-patterned paving. Surrounded by colonial buildings such as the Civic and Municipal Affairs Bureau and St. Dominic's Church, it is the best place to experience the city's blended Chinese and Portuguese culture.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"新马路站","station_tw":"新馬路站","station_en":"Avenida Almeida Ribeiro Stop","category_zh":"历史街区","category_tw":"歷史街區","category_en":"Historic Square","suggested_stay":40,"tip_zh":"广场免门票；附近有不少葡式甜品店，可顺路品尝葡挞。","tip_tw":"廣場免門票；附近有不少葡式甜品店，可順路品嚐葡撻。","tip_en":"Free entry; try a Portuguese egg tart at one of the nearby bakeries.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["history","food","photo"],"suitable_for":["couple","family","elder","solo"],"stay_time":40,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"广场平坦适合休息，周边小吃店密集。","guide_tip_tw":"廣場平坦適合休息，周邊小吃店密集。","guide_tip_en":"Flat and restful square with many snack shops nearby.","lat":22.1986,"lng":113.5411,"open_hours_zh":"全天开放","open_hours_tw":"全天開放","open_hours_en":"Open all day","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"mount_fortress","name_zh":"大炮台","name_tw":"大炮台","name_en":"Mount Fortress","desc_zh":"建于17世纪初的葡萄牙军事防御设施，位于大三巴牌坊旁的山丘上。登临可俯瞰中国澳门半岛全景，也是观赏日落的热门地点。","desc_tw":"建於17世紀初的葡萄牙軍事防禦設施，位於大三巴牌坊旁的山丘上。登臨可俯瞰中國澳門半島全景，也是觀賞日落的熱門地點。","desc_en":"A Portuguese military fortification built in the early 17th century on the hill beside the Ruins of St. Paul's. It offers panoramic views over the Macao peninsula in China and is a popular sunset spot.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"大炮台站","station_tw":"大炮台站","station_en":"Mount Fortress Stop","category_zh":"历史遗迹","category_tw":"歷史遺跡","category_en":"Historic Fortress","suggested_stay":30,"tip_zh":"登高视野开阔，注意防晒；与大三巴牌坊可顺路游览。","tip_tw":"登高視野開闊，注意防曬；與大三巴牌坊可順路遊覽。","tip_en":"Open hilltop with little shade; bring sun protection. Easily combined with the Ruins of St. Paul's.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["history","photo"],"suitable_for":["couple","solo"],"stay_time":30,"budget_level":"economy","type":"spot","walk_intensive":true,"guide_tip_zh":"需要爬坡登高，亲子或长辈同行可酌情跳过。","guide_tip_tw":"需要爬坡登高，親子或長輩同行可酌情跳過。","guide_tip_en":"Uphill climb; consider skipping with children or seniors.","lat":22.1979,"lng":113.5433,"open_hours_zh":"08:00 - 20:00","open_hours_tw":"08:00 - 20:00","open_hours_en":"08:00 - 20:00","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"a_ma_temple","name_zh":"妈阁庙","name_tw":"媽閣廟","name_en":"A-Ma Temple","desc_zh":"中国澳门现存最古老的庙宇之一，已有五百多年历史，是妈祖信俗的重要场所。依山而建，亭台楼阁与巨石相映，宁静庄严。","desc_tw":"中國澳門現存最古老的廟宇之一，已有五百多年歷史，是媽祖信俗的重要場所。依山而建，亭台樓閣與巨石相映，寧靜莊嚴。","desc_en":"One of the oldest temples in Macao, China, with over 500 years of history and an important site of Mazu folk belief. Built along a hillside, its pavilions blend with huge rocks in a serene setting.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"妈阁庙站","station_tw":"媽閣廟站","station_en":"A-Ma Temple Stop","category_zh":"宗教文化","category_tw":"宗教文化","category_en":"Religious Site","suggested_stay":35,"tip_zh":"入内请保持安静；「Macao」一名相传即源于此地的妈阁。","tip_tw":"入內請保持安靜；「Macao」一名相傳即源於此地的媽閣。","tip_en":"Please keep quiet inside; the name 'Macao' is believed to originate from this temple.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["history","photo"],"suitable_for":["couple","family","elder","solo"],"stay_time":35,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"庙内台阶不多但地面不平，请注意脚下。","guide_tip_tw":"廟內台階不多但地面不平，請注意腳下。","guide_tip_en":"Few steps but uneven ground; watch your footing.","lat":22.1903,"lng":113.5375,"open_hours_zh":"08:00 - 18:00","open_hours_tw":"08:00 - 18:00","open_hours_en":"08:00 - 18:00","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"rua_da_cunha","name_zh":"官也街","name_tw":"官也街","name_en":"Rua da Cunha (Taipa Village)","desc_zh":"位于中国澳门氹仔旧城区的特色美食手信街，街道两旁汇集葡国餐厅、蛋糕店与特色小店，是体验葡式风情与地道小吃的必到之处。","desc_tw":"位於中國澳門氹仔舊城區的特色美食手信街，街道兩旁匯集葡國餐廳、蛋糕店與特色小店，是體驗葡式風情與地道小吃的必到之處。","desc_en":"A lively food and souvenir street in Taipa Village, Macao, China, lined with Portuguese restaurants, bakeries and specialty shops. A must-visit for Portuguese atmosphere and local snacks.","area_zh":"中国澳门氹仔","area_tw":"中國澳門氹仔","area_en":"Taipa, Macao, China","station_zh":"氹仔官也街站","station_tw":"氹仔官也街站","station_en":"Taipa Rua da Cunha Stop","category_zh":"美食街区","category_tw":"美食街區","category_en":"Food Street","suggested_stay":60,"tip_zh":"下午至晚上最为热闹；可预留时间品尝猪扒包与葡挞。","tip_tw":"下午至晚上最為熱鬧；可預留時間品嚐豬扒包與葡撻。","tip_en":"Liveliest from afternoon to evening; save time for a pork chop bun and egg tart.","zone":"taipa","zone_name_zh":"氹仔","zone_name_tw":"氹仔","zone_name_en":"Taipa","tags":["food","photo","shopping"],"suitable_for":["couple","family","elder","solo"],"stay_time":60,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"小吃店集中，适合安排午餐或下午茶。","guide_tip_tw":"小吃店集中，適合安排午餐或下午茶。","guide_tip_en":"Packed with eateries, ideal for lunch or afternoon tea.","lat":22.157,"lng":113.5534,"open_hours_zh":"全天开放（店铺各异）","open_hours_tw":"全天開放（店鋪各異）","open_hours_en":"Open all day (shops vary)","ticket_zh":"免费逛街","ticket_tw":"免費逛街","ticket_en":"Free to stroll"},{"id":"rose_chapel","name_zh":"玫瑰堂","name_tw":"玫瑰堂","name_en":"St. Dominic's Church","desc_zh":"位于议事亭前地旁的巴洛克式教堂，黄色外墙配绿色百叶窗，是历史城区的标志性建筑之一。","desc_tw":"位於議事亭前地旁的巴洛克式教堂，黃色外牆配綠色百葉窗，是歷史城區的標誌性建築之一。","desc_en":"A Baroque church beside Senado Square with a yellow facade and green shutters, one of the landmarks of the Historic Centre.","area_zh":"中国澳门半岛","area_tw":"PEN","area_en":"Macao Peninsula, China","station_zh":"议事亭前地站","station_tw":"議事亭前地站","station_en":"Senado Square Stop","category_zh":"历史建筑","category_tw":"歷史建築","category_en":"Historic Church","suggested_stay":25,"tip_zh":"内部请保持安静，弥撒期间请勿拍照。","tip_tw":"內部請保持安靜，彌撒期間請勿拍照。","tip_en":"Keep quiet inside and avoid photos during Mass.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["history","photo"],"suitable_for":["couple","elder","solo"],"stay_time":25,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"与议事亭前地相邻，可顺路参观。","guide_tip_tw":"與議事亭前地相鄰，可順路參觀。","guide_tip_en":"Right next to Senado Square; easy to combine.","lat":22.198,"lng":113.5407,"open_hours_zh":"10:00 - 18:00（弥撒时间除外）","open_hours_tw":"10:00 - 18:00（彌撒時間除外）","open_hours_en":"10:00 - 18:00 (except Mass)","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"taipa_houses","name_zh":"龙环葡韵","name_tw":"龍環葡韻","name_en":"Taipa Houses","desc_zh":"氹仔的五幢绿色葡式住宅建筑，现为博物馆与文创空间，是热门拍照地点。","desc_tw":"氹仔的五幢綠色葡式住宅建築，現為博物館與文創空間，是熱門拍照地點。","desc_en":"Five green Portuguese-style houses in Taipa, now museums and creative spaces and a popular photo spot.","area_zh":"中国澳门氹仔","area_tw":"中國澳門氹仔","area_en":"Taipa, Macao, China","station_zh":"氹仔公交站","station_tw":"氹仔公交站","station_en":"Taipa Stop","category_zh":"历史建筑","category_tw":"歷史建築","category_en":"Historic Houses","suggested_stay":40,"tip_zh":"黄昏时光线柔和，绿色外墙与夕阳相映最美观。","tip_tw":"黃昏時光線柔和，綠色外牆與夕陽相映最美觀。","tip_en":"Soft evening light makes the green facades glow.","zone":"taipa","zone_name_zh":"氹仔","zone_name_tw":"氹仔","zone_name_en":"Taipa","tags":["history","photo"],"suitable_for":["couple","family","solo"],"stay_time":40,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"周边广场开阔，适合短暂停留拍照。","guide_tip_tw":"周邊廣場開闊，適合短暫停留拍照。","guide_tip_en":"The adjoining square is open and good for a short photo stop.","lat":22.1585,"lng":113.552,"open_hours_zh":"10:00 - 18:00（周二休馆）","open_hours_tw":"10:00 - 18:00（週二休館）","open_hours_en":"10:00 - 18:00 (closed Tue)","ticket_zh":"常设展免费；特别展另计","ticket_tw":"常設展免費；特別展另計","ticket_en":"Free permanent exhibitions; specials extra"},{"id":"venetian","name_zh":"威尼斯人度假村","name_tw":"威尼斯人度假村","name_en":"The Venetian Macao","desc_zh":"路氹大型综合度假村，室内运河与贡多拉、购物商场与表演，适合购物娱乐。","desc_tw":"路氹大型綜合度假村，室內運河與貢多拉、購物商場與表演，適合購物娛樂。","desc_en":"A large integrated resort in Cotai with indoor canals, gondolas, shops and shows for entertainment.","area_zh":"中国澳门路氹","area_tw":"中國澳門路氹","area_en":"Cotai, Macao, China","station_zh":"路氹连贯公路站","station_tw":"路氹連貫公路站","station_en":"Cotai Strip Stop","category_zh":"购物娱乐","category_tw":"購物娛樂","category_en":"Shopping & Entertainment","suggested_stay":120,"tip_zh":"室内面积很大，注意保管随身物品；有免费穿梭巴士。","tip_tw":"室內面積很大，注意保管隨身物品；有免費穿梭巴士。","tip_en":"Huge indoor area; watch your belongings. Free shuttle buses available.","zone":"cotai","zone_name_zh":"路氹","zone_name_tw":"路氹","zone_name_en":"Cotai","tags":["shopping","photo"],"suitable_for":["couple","family","solo"],"stay_time":120,"budget_level":"premium","type":"spot","walk_intensive":true,"guide_tip_zh":"室内运河与贡多拉需排队，建议错峰体验。","guide_tip_tw":"室內運河與貢多拉需排隊，建議錯峰體驗。","guide_tip_en":"Indoor gondolas can queue; try off-peak hours.","lat":22.152,"lng":113.564,"open_hours_zh":"10:00 - 22:00","open_hours_tw":"10:00 - 22:00","open_hours_en":"10:00 - 22:00","ticket_zh":"免费入场","ticket_tw":"免費入場","ticket_en":"Free entry"},{"id":"black_sand_beach","name_zh":"黑沙海滩","name_tw":"黑沙海灘","name_en":"Black Sand Beach","desc_zh":"中国澳门路环的天然海滩，黑色沙粒独特，可散步观海，是少数自然风光景点。","desc_tw":"中國澳門路環的天然海灘，黑色沙粒獨特，可散步觀海，是少數自然風光景點。","desc_en":"A natural beach in Coloane, Macao, China, with unusual black sand, ideal for a seaside walk.","area_zh":"中国澳门路环","area_tw":"中國澳門路環","area_en":"Coloane, Macao, China","station_zh":"黑沙海滩站","station_tw":"黑沙海灘站","station_en":"Black Sand Beach Stop","category_zh":"自然风光","category_tw":"自然風光","category_en":"Natural Scenery","suggested_stay":60,"tip_zh":"夏季注意防晒；禁止游泳时请遵守现场告示。","tip_tw":"夏季注意防曬；禁止游泳時請遵守現場告示。","tip_en":"Sun protection in summer; obey on-site swimming notices.","zone":"coloane","zone_name_zh":"路环","zone_name_tw":"路環","zone_name_en":"Coloane","tags":["nature","photo"],"suitable_for":["couple","family","solo"],"stay_time":60,"budget_level":"economy","type":"spot","walk_intensive":true,"guide_tip_zh":"沙滩有台阶与礁石，请留意脚下。","guide_tip_tw":"沙灘有台階與礁石，請留意腳下。","guide_tip_en":"Watch your step on the sand steps and rocks.","lat":22.1345,"lng":113.558,"open_hours_zh":"全天开放","open_hours_tw":"全天開放","open_hours_en":"Open all day","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"coloane_village","name_zh":"路环市区","name_tw":"路環市區","name_en":"Coloane Village","desc_zh":"中国澳门路环的小镇街区，葡式矮屋、教堂与窄巷宁静，保留旧日风貌。","desc_tw":"中國澳門路環的小鎮街區，葡式矮屋、教堂與窄巷寧靜，保留舊日風貌。","desc_en":"A quiet village in Coloane, Macao, China, with low Portuguese houses, a chapel and narrow lanes.","area_zh":"中国澳门路环","area_tw":"中國澳門路環","area_en":"Coloane, Macao, China","station_zh":"路环市区站","station_tw":"路環市區站","station_en":"Coloane Village Stop","category_zh":"历史街区","category_tw":"歷史街區","category_en":"Historic Village","suggested_stay":50,"tip_zh":"街道坡道短但石板路湿滑，雨天请留意。","tip_tw":"街道坡道短但石板路濕滑，雨天請留意。","tip_en":"Short slopes but slippery cobbles when wet.","zone":"coloane","zone_name_zh":"路环","zone_name_tw":"路環","zone_name_en":"Coloane","tags":["history","food","photo"],"suitable_for":["couple","elder","solo"],"stay_time":50,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"街角咖啡店适合中途歇脚。","guide_tip_tw":"街角咖啡店適合中途歇腳。","guide_tip_en":"Corner cafes are ideal for a mid-walk break.","lat":22.133,"lng":113.5505,"open_hours_zh":"全天开放","open_hours_tw":"全天開放","open_hours_en":"Open all day","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"margarets","name_zh":"玛嘉烈蛋挞","name_tw":"瑪嘉烈蛋撻","name_en":"Margaret's Cafe e Nata","desc_zh":"议事亭前地附近的著名蛋挞店，现烤葡式蛋挞是经典手信。","desc_tw":"議事亭前地附近的著名蛋撻店，現烤葡式蛋撻是經典手信。","desc_en":"Famous bakery near Senado Square serving freshly baked Portuguese egg tarts.","area_zh":"中国澳门半岛","area_tw":"PEN","area_en":"Macao Peninsula, China","station_zh":"新马路站","station_tw":"新馬路站","station_en":"Avenida Almeida Ribeiro Stop","category_zh":"甜品店","category_tw":"甜品店","category_en":"Bakery","suggested_stay":30,"tip_zh":"人多时建议外带，避免久等。","tip_tw":"人多時建議外帶，避免久等。","tip_en":"Takeaway is faster when it is busy.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":30,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"现烤蛋挞适合作下午茶，建议外带。","guide_tip_tw":"現烤蛋撻適合作下午茶，建議外帶。","guide_tip_en":"Fresh tarts make a great takeaway afternoon tea.","lat":22.195,"lng":113.5432,"open_hours_zh":"10:30 - 19:00","open_hours_tw":"10:30 - 19:00","open_hours_en":"10:30 - 19:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"a_lorcha","name_zh":"婴儿葡国餐厅","name_tw":"嬰兒葡國餐廳","name_en":"A Lorcha","desc_zh":"历史城区附近的葡国菜餐厅，提供非洲鸡、葡式焗鸭饭等经典菜式。","desc_tw":"歷史城區附近的葡國菜餐廳，提供非洲雞、葡式焗鴨飯等經典菜式。","desc_en":"Portuguese restaurant near the Historic Centre serving African chicken and baked duck rice.","area_zh":"中国澳门半岛","area_tw":"PEN","area_en":"Macao Peninsula, China","station_zh":"妈阁庙站","station_tw":"媽閣廟站","station_en":"A-Ma Temple Stop","category_zh":"葡国餐厅","category_tw":"葡國餐廳","category_en":"Portuguese Restaurant","suggested_stay":75,"tip_zh":"晚餐时段建议提前订位。","tip_tw":"晚餐時段建議提前訂位。","tip_en":"Booking ahead is recommended for dinner.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["food"],"suitable_for":["couple","elder","solo"],"stay_time":75,"budget_level":"comfort","type":"restaurant","walk_intensive":false,"guide_tip_zh":"菜式分量适合两人分享，长辈也容易接受。","guide_tip_tw":"菜式分量適合兩人分享，長輩也容易接受。","guide_tip_en":"Portions suit sharing and are senior-friendly.","lat":22.1905,"lng":113.5376,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"tai_le_choi","name_zh":"大利来记猪扒包","name_tw":"大利來記豬扒包","name_en":"Tai Lei Loi Kei","desc_zh":"官也街的猪扒包名店，面包酥脆、猪扒多汁，是地道小吃代表。","desc_tw":"官也街的豬扒包名店，麵包酥脆、豬扒多汁，是地道小吃代表。","desc_en":"Famous pork chop bun shop on Rua da Cunha with crisp bread and juicy meat.","area_zh":"中国澳门氹仔","area_tw":"中國澳門氹仔","area_en":"Taipa, Macao, China","station_zh":"氹仔官也街站","station_tw":"氹仔官也街站","station_en":"Taipa Rua da Cunha Stop","category_zh":"小吃店","category_tw":"小吃店","category_en":"Snack Shop","suggested_stay":30,"tip_zh":"下午出炉时段最香，常需排队。","tip_tw":"下午出爐時段最香，常需排隊。","tip_en":"Best in the afternoon; queues are common.","zone":"taipa","zone_name_zh":"氹仔","zone_name_tw":"氹仔","zone_name_en":"Taipa","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":30,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"经济实惠，适合快速解决一餐。","guide_tip_tw":"經濟實惠，適合快速解決一餐。","guide_tip_en":"Affordable and quick for a casual meal.","lat":22.157,"lng":113.5533,"open_hours_zh":"11:00 - 20:00","open_hours_tw":"11:00 - 20:00","open_hours_en":"11:00 - 20:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"a_petisqueira","name_zh":"木偶葡国餐厅","name_tw":"木偶葡國餐廳","name_en":"A Petisqueira","desc_zh":"氹仔的葡国餐厅，环境温馨，主打传统葡式家常菜。","desc_tw":"氹仔的葡國餐廳，環境溫馨，主打傳統葡式家常菜。","desc_en":"Cosy Portuguese restaurant in Taipa serving traditional home-style dishes.","area_zh":"中国澳门氹仔","area_tw":"中國澳門氹仔","area_en":"Taipa, Macao, China","station_zh":"氹仔官也街站","station_tw":"氹仔官也街站","station_en":"Taipa Rua da Cunha Stop","category_zh":"葡国餐厅","category_tw":"葡國餐廳","category_en":"Portuguese Restaurant","suggested_stay":80,"tip_zh":"位置靠近官也街，可先取号再逛街。","tip_tw":"位置靠近官也街，可先取號再逛街。","tip_en":"Close to Rua da Cunha; take a queue number first.","zone":"taipa","zone_name_zh":"氹仔","zone_name_tw":"氹仔","zone_name_en":"Taipa","tags":["food"],"suitable_for":["couple","elder","solo"],"stay_time":80,"budget_level":"comfort","type":"restaurant","walk_intensive":false,"guide_tip_zh":"上菜节奏较慢，适合悠闲慢游。","guide_tip_tw":"上菜節奏較慢，適合悠閒慢遊。","guide_tip_en":"Leisurely service; best for a relaxed pace.","lat":22.1575,"lng":113.5525,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"venetian_buffet","name_zh":"路氹自助餐","name_tw":"路氹自助餐","name_en":"Cotai Buffet","desc_zh":"路氹度假村内的高档自助餐厅，海鲜与各国料理选择丰富。","desc_tw":"路氹度假村內的高檔自助餐廳，海鮮與各國料理選擇豐富。","desc_en":"Upscale buffet inside a Cotai resort with seafood and international dishes.","area_zh":"中国澳门路氹","area_tw":"中國澳門路氹","area_en":"Cotai, Macao, China","station_zh":"路氹连贯公路站","station_tw":"路氹連貫公路站","station_en":"Cotai Strip Stop","category_zh":"自助餐","category_tw":"自助餐","category_en":"Buffet","suggested_stay":100,"tip_zh":"建议提前预约，周末人多。","tip_tw":"建議提前預約，週末人多。","tip_en":"Reserve ahead, especially at weekends.","zone":"cotai","zone_name_zh":"路氹","zone_name_tw":"路氹","zone_name_en":"Cotai","tags":["food"],"suitable_for":["couple","elder","solo"],"stay_time":100,"budget_level":"premium","type":"restaurant","walk_intensive":false,"guide_tip_zh":"适合作为行程的收尾大餐。","guide_tip_tw":"適合作為行程的收尾大餐。","guide_tip_en":"A good choice for a finale meal.","lat":22.1521,"lng":113.5641,"open_hours_zh":"11:30 - 22:00","open_hours_tw":"11:30 - 22:00","open_hours_en":"11:30 - 22:00","ticket_zh":"人均约 MOP 300 - 500","ticket_tw":"人均約 MOP 300 - 500","ticket_en":"About MOP 300 - 500 per person"},{"id":"andrews","name_zh":"安德鲁饼店","name_tw":"安德魯餅店","name_en":"Lord Stow's Bakery","desc_zh":"路环的葡挞发源地之一，现烤蛋挞与咖啡是海边小憩的标配。","desc_tw":"路環的葡撻發源地之一，現烤蛋撻與咖啡是海邊小憩的標配。","desc_en":"One of the birthplaces of the Portuguese egg tart in Coloane, perfect with coffee.","area_zh":"中国澳门路环","area_tw":"中國澳門路環","area_en":"Coloane, Macao, China","station_zh":"路环市区站","station_tw":"路環市區站","station_en":"Coloane Village Stop","category_zh":"甜品店","category_tw":"甜品店","category_en":"Bakery","suggested_stay":30,"tip_zh":"现烤蛋挞出炉时间不固定，建议现场等候。","tip_tw":"現烤蛋撻出爐時間不固定，建議現場等候。","tip_en":"Baking times vary; a short wait is worth it.","zone":"coloane","zone_name_zh":"路环","zone_name_tw":"路環","zone_name_en":"Coloane","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":30,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"可外带到黑沙海滩野餐，亲子游很受欢迎。","guide_tip_tw":"可外帶到黑沙海灘野餐，親子遊很受歡迎。","guide_tip_en":"Great takeaway for a picnic at Black Sand Beach.","lat":22.133,"lng":113.5508,"open_hours_zh":"10:00 - 20:00","open_hours_tw":"10:00 - 20:00","open_hours_en":"10:00 - 20:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"coloane_seafood","name_zh":"海边葡国菜","name_tw":"海邊葡國菜","name_en":"Coloane Seafood","desc_zh":"路环海边的葡国餐厅，可一边用餐一边眺望海景，适合收尾大餐。","desc_tw":"路環海邊的葡國餐廳，可一邊用餐一邊眺望海景，適合收尾大餐。","desc_en":"Seaside Portuguese restaurant in Coloane with ocean views, ideal for a farewell meal.","area_zh":"中国澳门路环","area_tw":"中國澳門路環","area_en":"Coloane, Macao, China","station_zh":"黑沙海滩站","station_tw":"黑沙海灘站","station_en":"Black Sand Beach Stop","category_zh":"葡国餐厅","category_tw":"葡國餐廳","category_en":"Seafood Restaurant","suggested_stay":90,"tip_zh":"靠窗座位景观最佳，建议提前预约。","tip_tw":"靠窗座位景觀最佳，建議提前預約。","tip_en":"Window seats have the best view; book ahead.","zone":"coloane","zone_name_zh":"路环","zone_name_tw":"路環","zone_name_en":"Coloane","tags":["food"],"suitable_for":["couple","elder","solo"],"stay_time":90,"budget_level":"premium","type":"restaurant","walk_intensive":false,"guide_tip_zh":"用餐后可沿海边散步。","guide_tip_tw":"用餐後可沿海邊散步。","guide_tip_en":"Take a seaside walk after the meal.","lat":22.134,"lng":113.558,"open_hours_zh":"12:00 - 22:00","open_hours_tw":"12:00 - 22:00","open_hours_en":"12:00 - 22:00","ticket_zh":"人均约 MOP 200 - 400","ticket_tw":"人均約 MOP 200 - 400","ticket_en":"About MOP 200 - 400 per person"},{"id":"hin_yau","name_zh":"恒友鱼蛋","name_tw":"恒友魚蛋","name_en":"Hin Yau Fish Balls","desc_zh":"议事亭前地附近的经典小吃店，鱼蛋与牛杂现煮现卖。","desc_tw":"議事亭前地附近的經典小吃店，魚蛋與牛雜現煮現賣。","desc_en":"Classic snack shop near Senado Square serving freshly boiled fish balls and beef offal.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"议事亭前地站","station_tw":"議事亭前地站","station_en":"Senado Square Stop","category_zh":"小吃店","category_tw":"小吃店","category_en":"Snack Shop","suggested_stay":25,"tip_zh":"现煮 hotspot 需稍等，建议错峰前往。","tip_tw":"現煮熱點需稍等，建議錯峰前往。","tip_en":"Freshly boiled snacks need a short wait; go off-peak.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":25,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"出餐快，适合预算有限的游客。","guide_tip_tw":"出餐快，適合預算有限的遊客。","guide_tip_en":"Quick and budget-friendly.","lat":22.1982,"lng":113.5413,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"mo_yee_kee","name_zh":"莫义记","name_tw":"莫義記","name_en":"Mok Yee Kee","desc_zh":"官也街的老字号甜品店，榴梿雪糕与木糠布甸最有名。","desc_tw":"官也街的老字號甜品店，榴槤雪糕與木糠布甸最有名。","desc_en":"Long-running dessert shop on Rua da Cunha famous for durian ice cream and serradura.","area_zh":"中国澳门氹仔","area_tw":"中國澳門氹仔","area_en":"Taipa, Macao, China","station_zh":"氹仔官也街站","station_tw":"氹仔官也街站","station_en":"Taipa Rua da Cunha Stop","category_zh":"甜品店","category_tw":"甜品店","category_en":"Dessert Shop","suggested_stay":25,"tip_zh":"榴梿气味浓郁，不习惯者可点木糠布甸。","tip_tw":"榴槤氣味濃郁，不習慣者可點木糠布甸。","tip_en":"Durian is pungent; try serradura if unsure.","zone":"taipa","zone_name_zh":"氹仔","zone_name_tw":"氹仔","zone_name_en":"Taipa","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":25,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"甜品分量小，适合逛街途中补充体力。","guide_tip_tw":"甜品分量小，適合逛街途中補充體力。","guide_tip_en":"Small portions ideal for a quick pick-me-up.","lat":22.1571,"lng":113.5535,"open_hours_zh":"12:00 - 22:00","open_hours_tw":"12:00 - 22:00","open_hours_en":"12:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"cotai_foodcourt","name_zh":"路氹美食广场","name_tw":"路氹美食廣場","name_en":"Cotai Food Court","desc_zh":"路氹度假村内的美食广场，汇集亚洲与葡式快餐，价格亲民。","desc_tw":"路氹度假村內的美食廣場，匯集亞洲與葡式快餐，價格親民。","desc_en":"Food court inside a Cotai resort with Asian and Portuguese fast food at friendly prices.","area_zh":"中国澳门路氹","area_tw":"中國澳門路氹","area_en":"Cotai, Macao, China","station_zh":"路氹连贯公路站","station_tw":"路氹連貫公路站","station_en":"Cotai Strip Stop","category_zh":"美食广场","category_tw":"美食廣場","category_en":"Food Court","suggested_stay":45,"tip_zh":"座位流动快，适合逛商场途中用餐。","tip_tw":"座位流動快，適合逛商場途中用餐。","tip_en":"Seats turn over fast, convenient during shopping.","zone":"cotai","zone_name_zh":"路氹","zone_name_tw":"路氹","zone_name_en":"Cotai","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":45,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"选择多、出餐快，适合紧凑行程。","guide_tip_tw":"選擇多、出餐快，適合緊湊行程。","guide_tip_en":"Plenty of choices and fast service for tight schedules.","lat":22.151,"lng":113.5645,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"coloane_snacks","name_zh":"路环小食店","name_tw":"路環小食店","name_en":"Coloane Snack Bar","desc_zh":"路环市区的小食店，提供鱼蛋、云吞面等本地简餐。","desc_tw":"路環市區的小食店，提供魚蛋、雲吞麵等本地簡餐。","desc_en":"Casual snack bar in Coloane Village serving fish balls and wonton noodles.","area_zh":"中国澳门路环","area_tw":"中國澳門路環","area_en":"Coloane, Macao, China","station_zh":"路环市区站","station_tw":"路環市區站","station_en":"Coloane Village Stop","category_zh":"小吃店","category_tw":"小吃店","category_en":"Snack Shop","suggested_stay":30,"tip_zh":"店面不大，尖峰时段可能需拼桌。","tip_tw":"店面不大，尖峰時段可能需拼桌。","tip_en":"Small venue; shared tables at peak times.","zone":"coloane","zone_name_zh":"路环","zone_name_tw":"路環","zone_name_en":"Coloane","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":30,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"价格实惠，适合作为路环行程的午餐。","guide_tip_tw":"價格實惠，適合作為路環行程的午餐。","guide_tip_en":"Affordable lunch stop for your Coloane day.","lat":22.1331,"lng":113.5506,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"cathedral","name_zh":"主教座堂","name_tw":"主教座堂","name_en":"Cathedral of St. Paul","desc_zh":"又称大堂，是天主教澳门教区的主教座堂，哥特式建筑风格，位于历史城区中心。","desc_tw":"又稱大堂，是天主教澳門教區的主教座堂，哥特式建築風格，位於歷史城區中心。","desc_en":"Also called the Cathedral, seat of the Catholic Diocese of Macao, with Gothic architecture in the Historic Centre.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"大堂站","station_tw":"大堂站","station_en":"Cathedral Stop","category_zh":"历史建筑","category_tw":"歷史建築","category_en":"Historic Church","suggested_stay":20,"tip_zh":"内部庄重，参观请保持安静。","tip_tw":"內部莊重，參觀請保持安靜。","tip_en":"Keep quiet inside this solemn church.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["history","photo"],"suitable_for":["couple","family","elder","solo"],"stay_time":20,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"与议事亭前地步行可达，适合顺路参观。","guide_tip_tw":"與議事亭前地步行可達，適合順路參觀。","guide_tip_en":"Walkable from Senado Square; easy to combine.","lat":22.1984,"lng":113.5406,"open_hours_zh":"10:00 - 18:00（弥撒时间除外）","open_hours_tw":"10:00 - 18:00（彌撒時間除外）","open_hours_en":"10:00 - 18:00 (except Mass)","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"st_lawrence","name_zh":"圣老楞佐教堂","name_tw":"聖老楞佐教堂","name_en":"St. Lawrence's Church","desc_zh":"历史城区最古老的教堂之一，巴洛克式立面与蓝色星形玻璃窗十分醒目。","desc_tw":"歷史城區最古老的教堂之一，巴洛克式立面與藍色星形玻璃窗十分醒目。","desc_en":"One of the oldest churches in the Historic Centre, with a Baroque facade and blue star-shaped glass.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"风顺堂街站","station_tw":"風順堂街站","station_en":"Rua de St. Lawrence Stop","category_zh":"历史建筑","category_tw":"歷史建築","category_en":"Historic Church","suggested_stay":20,"tip_zh":"教堂位于斜坡上，请注意脚下。","tip_tw":"教堂位於斜坡上，請注意腳下。","tip_en":"On a slope; watch your step.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["history","photo"],"suitable_for":["couple","elder","solo"],"stay_time":20,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"周边街巷宁静，适合慢游拍照。","guide_tip_tw":"周邊街巷寧靜，適合慢遊拍照。","guide_tip_en":"Quiet lanes nearby, good for a slow photo walk.","lat":22.1933,"lng":113.5399,"open_hours_zh":"10:00 - 17:00","open_hours_tw":"10:00 - 17:00","open_hours_en":"10:00 - 17:00","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"largo_santo_agostinho","name_zh":"岗顶前地","name_tw":"崗頂前地","name_en":"Largo de Santo Agostinho","desc_zh":"历史城区的广场，周围有圣奥斯定教堂、剧院与图书馆，文化气息浓厚。","desc_tw":"歷史城區的廣場，周圍有聖奧斯定教堂、劇院與圖書館，文化氣息濃厚。","desc_en":"A square in the Historic Centre ringed by a church, theatre and library with a strong cultural feel.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"岗顶前地站","station_tw":"崗頂前地站","station_en":"Largo de Santo Agostinho Stop","category_zh":"历史街区","category_tw":"歷史街區","category_en":"Historic Square","suggested_stay":25,"tip_zh":"广场石板路较滑，雨天请留意。","tip_tw":"廣場石板路較滑，雨天請留意。","tip_en":"Slippery cobbles when wet.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["history","photo"],"suitable_for":["couple","elder","solo"],"stay_time":25,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"面积不大，可与圣老楞佐教堂连游。","guide_tip_tw":"面積不大，可與聖老楞佐教堂連遊。","guide_tip_en":"Small square; combine with St. Lawrence's Church.","lat":22.1935,"lng":113.5398,"open_hours_zh":"全天开放","open_hours_tw":"全天開放","open_hours_en":"Open all day","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"mandarin_house","name_zh":"郑家大屋","name_tw":"鄭家大屋","name_en":"Mandarin House","desc_zh":"中国澳门最大的中式民居建筑群，融合了中西建筑元素，现为世界文化遗产的一部分。","desc_tw":"中國澳門最大的中式民居建築群，融合了中西建築元素，現為世界文化遺產的一部分。","desc_en":"The largest traditional Chinese residence in Macao, China, blending Eastern and Western elements, part of the World Heritage site.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"妈阁庙站","station_tw":"媽閣廟站","station_en":"A-Ma Temple Stop","category_zh":"历史建筑","category_tw":"歷史建築","category_en":"Historic House","suggested_stay":35,"tip_zh":"木楼梯与天井较多，请注意安全。","tip_tw":"木樓梯與天井較多，請注意安全。","tip_en":"Many wooden stairs and courtyards; mind your step.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["history","photo"],"suitable_for":["couple","solo"],"stay_time":35,"budget_level":"economy","type":"spot","walk_intensive":true,"guide_tip_zh":"与妈阁庙距离近，可安排同一半天。","guide_tip_tw":"與媽閣廟距離近，可安排同一半天。","guide_tip_en":"Close to A-Ma Temple; plan them together.","lat":22.19,"lng":113.5378,"open_hours_zh":"10:00 - 18:00（周三休馆）","open_hours_tw":"10:00 - 18:00（週三休館）","open_hours_en":"10:00 - 18:00 (closed Wed)","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"camoes_garden","name_zh":"白鸽巢公园","name_tw":"白鴿巢公園","name_en":"Camoes Garden","desc_zh":"历史城区内的大型公园，古树参天，设有贾梅士洞，是闹市中的清幽去处。","desc_tw":"歷史城區內的大型公園，古樹參天，設有賈梅士洞，是鬧市中的清幽去處。","desc_en":"A large shaded park in the Historic Centre with the Camoes Grotto, a quiet escape in the city.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"白鸽巢站","station_tw":"白鴿巢站","station_en":"Camoes Garden Stop","category_zh":"自然风光","category_tw":"自然風光","category_en":"Park","suggested_stay":30,"tip_zh":"园内步道平缓，适合各年龄段。","tip_tw":"園內步道平緩，適合各年齡層。","tip_en":"Gentle paths, suitable for all ages.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["nature","history","photo"],"suitable_for":["couple","family","elder","solo"],"stay_time":30,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"免费入园，适合行程中途休息。","guide_tip_tw":"免費入園，適合行程中途休息。","guide_tip_en":"Free entry; good for a mid-day rest.","lat":22.2003,"lng":113.5385,"open_hours_zh":"08:00 - 20:00","open_hours_tw":"08:00 - 20:00","open_hours_en":"08:00 - 20:00","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"golden_lotus","name_zh":"金莲花广场","name_tw":"金蓮花廣場","name_en":"Golden Lotus Square","desc_zh":"位于中国澳门半岛新口岸的广场，金色莲花雕塑是回归纪念地标，夜间灯光很美。","desc_tw":"位於中國澳門半島新口岸的廣場，金色蓮花雕塑是回歸紀念地標，夜間燈光很美。","desc_en":"A square in the Macao peninsula with a golden lotus sculpture commemorating the handover, lit up at night.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"金莲花广场站","station_tw":"金蓮花廣場站","station_en":"Golden Lotus Square Stop","category_zh":"地标广场","category_tw":"地標廣場","category_en":"Landmark Square","suggested_stay":20,"tip_zh":"广场开阔无遮阴，注意防晒。","tip_tw":"廣場開闊無遮陰，注意防曬。","tip_en":"Open and shadeless; bring sun protection.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["photo","history"],"suitable_for":["couple","family","elder","solo"],"stay_time":20,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"适合拍照打卡，停留时间不宜过长。","guide_tip_tw":"適合拍照打卡，停留時間不宜過長。","guide_tip_en":"Good for photos; a short stop is enough.","lat":22.199,"lng":113.5456,"open_hours_zh":"全天开放","open_hours_tw":"全天開放","open_hours_en":"Open all day","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"guia_lighthouse","name_zh":"东望洋灯塔","name_tw":"東望洋燈塔","name_en":"Guia Lighthouse","desc_zh":"建于19世纪，是中国澳门的地标之一，所在山岗可俯瞰半岛全景。","desc_tw":"建於19世紀，是中國澳門的地標之一，所在山崗可俯瞰半島全景。","desc_en":"Built in the 19th century, a landmark of Macao, China, on a hill with panoramic views.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"东望洋山站","station_tw":"東望洋山站","station_en":"Guia Hill Stop","category_zh":"历史地标","category_tw":"歷史地標","category_en":"Historic Lighthouse","suggested_stay":40,"tip_zh":"登顶需走山路，建议穿舒适鞋。","tip_tw":"登頂需走山路，建議穿舒適鞋。","tip_en":"Hill path to the top; wear comfortable shoes.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["history","photo","nature"],"suitable_for":["couple","solo"],"stay_time":40,"budget_level":"economy","type":"spot","walk_intensive":true,"guide_tip_zh":"黄昏时景色最佳，注意下山时间。","guide_tip_tw":"黃昏時景色最佳，注意下山時間。","guide_tip_en":"Best at sunset; watch the descent time.","lat":22.203,"lng":113.5485,"open_hours_zh":"外观全天可参观；灯塔内部不开放","open_hours_tw":"外觀全天可參觀；燈塔內部不開放","open_hours_en":"Exterior all day; interior closed","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"pak_tai_temple","name_zh":"北帝庙","name_tw":"北帝廟","name_en":"Pak Tai Temple","desc_zh":"氹仔古老的庙宇，供奉北帝，庙内雕刻精细，是当地信俗中心。","desc_tw":"氹仔古老的廟宇，供奉北帝，廟內雕刻精細，是當地信俗中心。","desc_en":"An old temple in Taipa dedicated to the North Emperor, with fine carvings and local folk significance.","area_zh":"中国澳门氹仔","area_tw":"中國澳門氹仔","area_en":"Taipa, Macao, China","station_zh":"氹仔旧城区站","station_tw":"氹仔舊城區站","station_en":"Taipa Old Town Stop","category_zh":"宗教文化","category_tw":"宗教文化","category_en":"Religious Site","suggested_stay":20,"tip_zh":"入内请保持安静。","tip_tw":"入內請保持安靜。","tip_en":"Please keep quiet inside.","zone":"taipa","zone_name_zh":"氹仔","zone_name_tw":"氹仔","zone_name_en":"Taipa","tags":["history","photo"],"suitable_for":["couple","family","elder","solo"],"stay_time":20,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"可与官也街步行连游。","guide_tip_tw":"可與官也街步行連遊。","guide_tip_en":"Walkable together with Rua da Cunha.","lat":22.1572,"lng":113.5528,"open_hours_zh":"08:00 - 18:00","open_hours_tw":"08:00 - 18:00","open_hours_en":"08:00 - 18:00","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"our_lady_carmel","name_zh":"嘉模圣母堂","name_tw":"嘉模聖母堂","name_en":"Church of Our Lady of Carmel","desc_zh":"氹仔旧城区的粉蓝色教堂，位于嘉模前地，是热门婚纱摄影地点。","desc_tw":"氹仔舊城區的粉藍色教堂，位於嘉模前地，是熱門婚紗攝影地點。","desc_en":"A pale blue church in Taipa Old Town, a popular spot for wedding photos.","area_zh":"中国澳门氹仔","area_tw":"中國澳門氹仔","area_en":"Taipa, Macao, China","station_zh":"嘉模前地站","station_tw":"嘉模前地站","station_en":"Largo do Carmo Stop","category_zh":"历史建筑","category_tw":"歷史建築","category_en":"Historic Church","suggested_stay":20,"tip_zh":"教堂前地开阔，拍照请注意礼让。","tip_tw":"教堂前地開闊，拍照請注意禮讓。","tip_en":"Open square; be considerate when taking photos.","zone":"taipa","zone_name_zh":"氹仔","zone_name_tw":"氹仔","zone_name_en":"Taipa","tags":["photo","history"],"suitable_for":["couple","family","elder","solo"],"stay_time":20,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"与龙环葡韵距离很近，可一起游览。","guide_tip_tw":"與龍環葡韻距離很近，可一起遊覽。","guide_tip_en":"Very close to Taipa Houses; visit both.","lat":22.1581,"lng":113.5522,"open_hours_zh":"10:00 - 17:00","open_hours_tw":"10:00 - 17:00","open_hours_en":"10:00 - 17:00","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"londoner","name_zh":"澳门伦敦人","name_tw":"澳門倫敦人","name_en":"The Londoner Macao","desc_zh":"路氹综合度假村，英伦建筑风格与灯光秀是拍照热点，汇集购物与娱乐。","desc_tw":"路氹綜合度假村，英倫建築風格與燈光秀是拍照熱點，匯集購物與娛樂。","desc_en":"An integrated resort in Cotai with British-style architecture and light shows, shopping and entertainment.","area_zh":"中国澳门路氹","area_tw":"中國澳門路氹","area_en":"Cotai, Macao, China","station_zh":"路氹连贯公路站","station_tw":"路氹連貫公路站","station_en":"Cotai Strip Stop","category_zh":"购物娱乐","category_tw":"購物娛樂","category_en":"Shopping & Entertainment","suggested_stay":90,"tip_zh":"室内面积大，注意保管随身物品。","tip_tw":"室內面積大，注意保管隨身物品。","tip_en":"Huge indoor area; watch your belongings.","zone":"cotai","zone_name_zh":"路氹","zone_name_tw":"路氹","zone_name_en":"Cotai","tags":["shopping","photo"],"suitable_for":["couple","family","solo"],"stay_time":90,"budget_level":"premium","type":"spot","walk_intensive":true,"guide_tip_zh":"夜景灯光值得停留，适合安排夜间时段。","guide_tip_tw":"夜景燈光值得停留，適合安排夜間時段。","guide_tip_en":"Night lights are worth a stop; good for evening.","lat":22.1508,"lng":113.5648,"open_hours_zh":"10:00 - 22:00","open_hours_tw":"10:00 - 22:00","open_hours_en":"10:00 - 22:00","ticket_zh":"免费入场","ticket_tw":"免費入場","ticket_en":"Free entry"},{"id":"parisian_tower","name_zh":"巴黎人铁塔","name_tw":"巴黎人鐵塔","name_en":"Parisian Eiffel Tower","desc_zh":"路氹巴黎人度假村前的铁塔复刻建筑，按原塔一半比例建造，夜景浪漫。","desc_tw":"路氹巴黎人度假村前的鐵塔複刻建築，按原塔一半比例建造，夜景浪漫。","desc_en":"A half-scale Eiffel Tower replica at The Parisian Macao in Cotai, romantic at night.","area_zh":"中国澳门路氹","area_tw":"中國澳門路氹","area_en":"Cotai, Macao, China","station_zh":"巴黎人站","station_tw":"巴黎人站","station_en":"Parisian Stop","category_zh":"拍照地标","category_tw":"拍攝地標","category_en":"Photo Landmark","suggested_stay":60,"tip_zh":"登塔需另行购票，户外注意防晒。","tip_tw":"登塔需另行購票，戶外注意防曬。","tip_en":"Tower entry costs extra; sun protection outdoors.","zone":"cotai","zone_name_zh":"路氹","zone_name_tw":"路氹","zone_name_en":"Cotai","tags":["photo","shopping"],"suitable_for":["couple","family","solo"],"stay_time":60,"budget_level":"comfort","type":"spot","walk_intensive":false,"guide_tip_zh":"与威尼斯人、伦敦人步行可达，可串联游览。","guide_tip_tw":"與威尼斯人、倫敦人步行可達，可串聯遊覽。","guide_tip_en":"Walkable with the Venetian and Londoner.","lat":22.1514,"lng":113.5662,"open_hours_zh":"11:00 - 23:00","open_hours_tw":"11:00 - 23:00","open_hours_en":"11:00 - 23:00","ticket_zh":"地面免费；观景台收费","ticket_tw":"地面免費；觀景台收費","ticket_en":"Ground free; observation deck ticketed"},{"id":"studio_city","name_zh":"新濠影汇","name_tw":"新濠影匯","name_en":"Studio City","desc_zh":"路氹电影主题综合度假村，8字形摩天轮与亲子设施是亮点。","desc_tw":"路氹電影主題綜合度假村，8字形摩天輪與親子設施是亮點。","desc_en":"A movie-themed resort in Cotai featuring a figure-8 Ferris wheel and family facilities.","area_zh":"中国澳门路氹","area_tw":"中國澳門路氹","area_en":"Cotai, Macao, China","station_zh":"新濠影汇站","station_tw":"新濠影匯站","station_en":"Studio City Stop","category_zh":"购物娱乐","category_tw":"購物娛樂","category_en":"Shopping & Entertainment","suggested_stay":90,"tip_zh":"摩天轮需排队，建议错峰。","tip_tw":"摩天輪需排隊，建議錯峰。","tip_en":"The Ferris wheel queues; go off-peak.","zone":"cotai","zone_name_zh":"路氹","zone_name_tw":"路氹","zone_name_en":"Cotai","tags":["shopping","photo"],"suitable_for":["couple","family","solo"],"stay_time":90,"budget_level":"premium","type":"spot","walk_intensive":false,"guide_tip_zh":"亲子游很受欢迎，可与路氹其他度假村连游。","guide_tip_tw":"親子遊很受歡迎，可與路氹其他度假村連遊。","guide_tip_en":"Popular with families; combine with other Cotai resorts.","lat":22.1488,"lng":113.5672,"open_hours_zh":"10:00 - 22:00","open_hours_tw":"10:00 - 22:00","open_hours_en":"10:00 - 22:00","ticket_zh":"免费入场；游乐设施另计","ticket_tw":"免費入場；遊樂設施另計","ticket_en":"Free entry; rides extra"},{"id":"coloane_lighthouse","name_zh":"路环灯塔","name_tw":"路環燈塔","name_en":"Coloane Lighthouse","desc_zh":"位于中国澳门路环最南端，是澳门的导航地标，周边海岸风景优美。","desc_tw":"位於中國澳門路環最南端，是澳門的導航地標，周邊海岸風景優美。","desc_en":"At the southern tip of Coloane, Macao, China, a navigation landmark with beautiful coastline.","area_zh":"中国澳门路环","area_tw":"中國澳門路環","area_en":"Coloane, Macao, China","station_zh":"路环灯塔站","station_tw":"路環燈塔站","station_en":"Coloane Lighthouse Stop","category_zh":"自然风光","category_tw":"自然風光","category_en":"Coastal Scenery","suggested_stay":40,"tip_zh":"海边风大，注意保暖与防滑。","tip_tw":"海邊風大，注意保暖與防滑。","tip_en":"Windy by the sea; dress warmly and watch your footing.","zone":"coloane","zone_name_zh":"路环","zone_name_tw":"路環","zone_name_en":"Coloane","tags":["nature","photo","history"],"suitable_for":["couple","solo"],"stay_time":40,"budget_level":"economy","type":"spot","walk_intensive":true,"guide_tip_zh":"与黑沙海滩可安排同一天。","guide_tip_tw":"與黑沙海灘可安排同一天。","guide_tip_en":"Plan together with Black Sand Beach.","lat":22.1265,"lng":113.556,"open_hours_zh":"外观全天可参观；内部不开放","open_hours_tw":"外觀全天可參觀；內部不開放","open_hours_en":"Exterior all day; interior closed","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"bamboo_bay","name_zh":"竹湾海滩","name_tw":"竹灣海灘","name_en":"Bamboo Bay Beach","desc_zh":"中国澳门路环的另一个海湾，沙质细腻，比黑沙海滩更宁静。","desc_tw":"中國澳門路環的另一個海灣，沙質細膩，比黑沙海灘更寧靜。","desc_en":"Another bay in Coloane, Macao, China, with fine sand and a quieter atmosphere than Black Sand Beach.","area_zh":"中国澳门路环","area_tw":"中國澳門路環","area_en":"Coloane, Macao, China","station_zh":"竹湾站","station_tw":"竹灣站","station_en":"Bamboo Bay Stop","category_zh":"自然风光","category_tw":"自然風光","category_en":"Beach","suggested_stay":45,"tip_zh":"游泳请遵守现场告示。","tip_tw":"游泳請遵守現場告示。","tip_en":"Follow on-site notices for swimming.","zone":"coloane","zone_name_zh":"路环","zone_name_tw":"路環","zone_name_en":"Coloane","tags":["nature","photo"],"suitable_for":["couple","family","solo"],"stay_time":45,"budget_level":"economy","type":"spot","walk_intensive":true,"guide_tip_zh":"与黑沙海滩距离近，可二选一或都去。","guide_tip_tw":"與黑沙海灘距離近，可二選一或都去。","guide_tip_en":"Close to Black Sand Beach; choose one or both.","lat":22.13,"lng":113.5535,"open_hours_zh":"全天开放","open_hours_tw":"全天開放","open_hours_en":"Open all day","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"seac_pai_van","name_zh":"石排湾郊野公园","name_tw":"石排灣郊野公園","name_en":"Seac Pai Van Park","desc_zh":"中国澳门路环的郊野公园，有大熊猫馆、植物园与远足径，适合亲子自然游。","desc_tw":"中國澳門路環的郊野公園，有大熊貓館、植物園與遠足徑，適合親子自然遊。","desc_en":"A country park in Coloane, Macao, China, with a panda pavilion, botanic garden and trails.","area_zh":"中国澳门路环","area_tw":"中國澳門路環","area_en":"Coloane, Macao, China","station_zh":"石排湾站","station_tw":"石排灣站","station_en":"Seac Pai Van Stop","category_zh":"自然风光","category_tw":"自然風光","category_en":"Country Park","suggested_stay":60,"tip_zh":"熊猫馆需另行安排时间，园内步行较多。","tip_tw":"熊貓館需另行安排時間，園內步行較多。","tip_en":"Panda pavilion needs extra time; lots of walking.","zone":"coloane","zone_name_zh":"路环","zone_name_tw":"路環","zone_name_en":"Coloane","tags":["nature","photo"],"suitable_for":["couple","family"],"stay_time":60,"budget_level":"economy","type":"spot","walk_intensive":true,"guide_tip_zh":"亲子游首选，但长辈同行需量力而行。","guide_tip_tw":"親子遊首選，但長輩同行需量力而行。","guide_tip_en":"Great for families; seniors may find the walking tiring.","lat":22.131,"lng":113.56,"open_hours_zh":"09:00 - 18:00（熊猫馆 10:00 - 17:00）","open_hours_tw":"09:00 - 18:00（熊貓館 10:00 - 17:00）","open_hours_en":"09:00 - 18:00 (panda pavilion 10:00 - 17:00)","ticket_zh":"公园免费；熊猫馆收费","ticket_tw":"公園免費；熊貓館收費","ticket_en":"Park free; panda pavilion ticketed"},{"id":"tam_kung_temple","name_zh":"谭公庙","name_tw":"譚公廟","name_en":"Tam Kung Temple","desc_zh":"路环市区的古老庙宇，供奉谭公，庙前有百年历史的石刻。","desc_tw":"路環市區的古老廟宇，供奉譚公，廟前有百年歷史的石刻。","desc_en":"An old temple in Coloane Village dedicated to Tam Kung, with century-old stone carvings.","area_zh":"中国澳门路环","area_tw":"中國澳門路環","area_en":"Coloane, Macao, China","station_zh":"路环市区站","station_tw":"路環市區站","station_en":"Coloane Village Stop","category_zh":"宗教文化","category_tw":"宗教文化","category_en":"Religious Site","suggested_stay":20,"tip_zh":"入内请保持安静。","tip_tw":"入內請保持安靜。","tip_en":"Please keep quiet inside.","zone":"coloane","zone_name_zh":"路环","zone_name_tw":"路環","zone_name_en":"Coloane","tags":["history","photo"],"suitable_for":["couple","family","elder","solo"],"stay_time":20,"budget_level":"economy","type":"spot","walk_intensive":false,"guide_tip_zh":"与路环市区步行连游即可。","guide_tip_tw":"與路環市區步行連遊即可。","guide_tip_en":"Walkable with Coloane Village.","lat":22.1332,"lng":113.5503,"open_hours_zh":"08:00 - 18:00","open_hours_tw":"08:00 - 18:00","open_hours_en":"08:00 - 18:00","ticket_zh":"免费","ticket_tw":"免費","ticket_en":"Free"},{"id":"nam_ping","name_zh":"南屏雅叙","name_tw":"南屏雅敘","name_en":"Nam Ping Cafe","desc_zh":"历史城区的老式茶餐厅，奶茶与菠萝油是招牌，充满在地气息。","desc_tw":"歷史城區的老式茶餐廳，奶茶與菠蘿油是招牌，充滿在地氣息。","desc_en":"An old-style cafe in the Historic Centre famous for milk tea and pineapple buns.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"新马路站","station_tw":"新馬路站","station_en":"Avenida Almeida Ribeiro Stop","category_zh":"茶餐厅","category_tw":"茶餐廳","category_en":"Cha Chaan Teng","suggested_stay":35,"tip_zh":"用餐高峰需排队。","tip_tw":"用餐高峰需排隊。","tip_en":"Queues at peak meal times.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":35,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"价格亲民，适合作为早餐或下午茶。","guide_tip_tw":"價格親民，適合作為早餐或下午茶。","guide_tip_en":"Affordable; good for breakfast or afternoon tea.","lat":22.1988,"lng":113.5418,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"choi_heong","name_zh":"最香饼家","name_tw":"最香餅家","name_en":"Choi Heong Bakery","desc_zh":"老字号饼家，现烤杏仁饼与蛋卷是热门手信。","desc_tw":"老字號餅家，現烤杏仁餅與蛋卷是熱門手信。","desc_en":"A time-honoured bakery known for freshly baked almond cakes and egg rolls.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"议事亭前地站","station_tw":"議事亭前地站","station_en":"Senado Square Stop","category_zh":"手信店","category_tw":"手信店","category_en":"Bakery","suggested_stay":20,"tip_zh":"现烤点心出炉时间不固定。","tip_tw":"現烤點心出爐時間不固定。","tip_en":"Baking times vary.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":20,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"适合买手信，停留时间不长。","guide_tip_tw":"適合買手信，停留時間不長。","guide_tip_en":"Good for souvenirs; a short stop.","lat":22.1975,"lng":113.5408,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"yee_shun","name_zh":"义顺牛奶公司","name_tw":"義順牛奶公司","name_en":"Yee Shun Milk Company","desc_zh":"以双皮奶与炖奶闻名的甜品店，口感香滑。","desc_tw":"以雙皮奶與燉奶聞名的甜品店，口感香滑。","desc_en":"A dessert shop famous for silky double-skin milk pudding.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"新马路站","station_tw":"新馬路站","station_en":"Avenida Almeida Ribeiro Stop","category_zh":"甜品店","category_tw":"甜品店","category_en":"Dessert Shop","suggested_stay":25,"tip_zh":"甜品分量小，可多试几种。","tip_tw":"甜品分量小，可多試幾種。","tip_en":"Small portions; try several flavours.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":25,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"适合逛街途中歇脚。","guide_tip_tw":"適合逛街途中歇腳。","guide_tip_en":"Good for a break while shopping.","lat":22.1985,"lng":113.5415,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"cheong_kei","name_zh":"祥记面家","name_tw":"祥記麵家","name_en":"Cheong Kei Noodles","desc_zh":"老字号面店，云吞面与竹升面是招牌，价格实惠。","desc_tw":"老字號麵店，雲吞麵與竹升麵是招牌，價格實惠。","desc_en":"A long-running noodle shop famous for wonton and bamboo-pole noodles.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"新马路站","station_tw":"新馬路站","station_en":"Avenida Almeida Ribeiro Stop","category_zh":"面店","category_tw":"麵店","category_en":"Noodle Shop","suggested_stay":30,"tip_zh":"店面较小，尖峰需拼桌。","tip_tw":"店面較小，尖峰需拼桌。","tip_en":"Small venue; shared tables at peak times.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":30,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"出餐快，适合紧凑行程。","guide_tip_tw":"出餐快，適合緊湊行程。","guide_tip_en":"Fast service, good for tight schedules.","lat":22.1977,"lng":113.541,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"a_pousada","name_zh":"船屋葡国餐厅","name_tw":"船屋葡國餐廳","name_en":"A Pousada de Macau","desc_zh":"历史城区的葡国餐厅，提供传统葡式料理与海的景色。","desc_tw":"歷史城區的葡國餐廳，提供傳統葡式料理與海的景色。","desc_en":"A Portuguese restaurant in the Historic Centre serving traditional dishes with sea views.","area_zh":"中国澳门半岛","area_tw":"中國澳門半島","area_en":"Macao Peninsula, China","station_zh":"妈阁庙站","station_tw":"媽閣廟站","station_en":"A-Ma Temple Stop","category_zh":"葡国餐厅","category_tw":"葡國餐廳","category_en":"Portuguese Restaurant","suggested_stay":90,"tip_zh":"建议提前订位。","tip_tw":"建議提前訂位。","tip_en":"Booking ahead is recommended.","zone":"historic","zone_name_zh":"历史城区","zone_name_tw":"歷史城區","zone_name_en":"Historic Centre","tags":["food"],"suitable_for":["couple","elder","solo"],"stay_time":90,"budget_level":"premium","type":"restaurant","walk_intensive":false,"guide_tip_zh":"高端预算专属，适合作收尾大餐。","guide_tip_tw":"高端預算專屬，適合作收尾大餐。","guide_tip_en":"Premium option; good as a finale meal.","lat":22.1906,"lng":113.537,"open_hours_zh":"12:00 - 22:30","open_hours_tw":"12:00 - 22:30","open_hours_en":"12:00 - 22:30","ticket_zh":"人均约 MOP 300 - 500","ticket_tw":"人均約 MOP 300 - 500","ticket_en":"About MOP 300 - 500 per person"},{"id":"sing_cheong","name_zh":"诚昌饭店","name_tw":"誠昌飯店","name_en":"Sing Cheong Restaurant","desc_zh":"官也街的名店，水蟹粥与椒盐鲜鱿最受欢迎。","desc_tw":"官也街的名店，水蟹粥與椒鹽鮮魷最受歡迎。","desc_en":"A famous eatery on Rua da Cunha known for crab congee and salted squid.","area_zh":"中国澳门氹仔","area_tw":"中國澳門氹仔","area_en":"Taipa, Macao, China","station_zh":"氹仔官也街站","station_tw":"氹仔官也街站","station_en":"Taipa Rua da Cunha Stop","category_zh":"海鲜餐厅","category_tw":"海鮮餐廳","category_en":"Seafood Restaurant","suggested_stay":70,"tip_zh":"水蟹粥需时间熬煮，建议先点。","tip_tw":"水蟹粥需時間熬煮，建議先點。","tip_en":"Crab congee takes time; order early.","zone":"taipa","zone_name_zh":"氹仔","zone_name_tw":"氹仔","zone_name_en":"Taipa","tags":["food"],"suitable_for":["couple","elder","solo"],"stay_time":70,"budget_level":"comfort","type":"restaurant","walk_intensive":false,"guide_tip_zh":"适合安排午餐，逛街途中用餐。","guide_tip_tw":"適合安排午餐，逛街途中用餐。","guide_tip_en":"Good lunch stop while exploring Taipa.","lat":22.1568,"lng":113.5536,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"hung_lin","name_zh":"杏林轩","name_tw":"杏林軒","name_en":"Hung Lin Restaurant","desc_zh":"氹仔的粤菜餐厅，点心与烧味精致，环境舒适。","desc_tw":"氹仔的粵菜餐廳，點心與燒味精緻，環境舒適。","desc_en":"A Cantonese restaurant in Taipa with refined dim sum and barbecue in a comfortable setting.","area_zh":"中国澳门氹仔","area_tw":"中國澳門氹仔","area_en":"Taipa, Macao, China","station_zh":"氹仔旧城区站","station_tw":"氹仔舊城區站","station_en":"Taipa Old Town Stop","category_zh":"粤菜餐厅","category_tw":"粵菜餐廳","category_en":"Cantonese Restaurant","suggested_stay":60,"tip_zh":"周末人多，建议订位。","tip_tw":"週末人多，建議訂位。","tip_en":"Busy at weekends; book ahead.","zone":"taipa","zone_name_zh":"氹仔","zone_name_tw":"氹仔","zone_name_en":"Taipa","tags":["food"],"suitable_for":["couple","elder","solo"],"stay_time":60,"budget_level":"comfort","type":"restaurant","walk_intensive":false,"guide_tip_zh":"长辈同行接受度高，适合家庭聚餐。","guide_tip_tw":"長輩同行接受度高，適合家庭聚餐。","guide_tip_en":"Senior-friendly; good for family meals.","lat":22.1573,"lng":113.5527,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"londoner_tea","name_zh":"伦敦人下午茶","name_tw":"倫敦人下午茶","name_en":"Londoner Afternoon Tea","desc_zh":"路氹伦敦人内的英式下午茶，环境华丽，适合拍照与休息。","desc_tw":"路氹倫敦人內的英式下午茶，環境華麗，適合拍照與休息。","desc_en":"English afternoon tea inside The Londoner Macao in Cotai, ornate and photogenic.","area_zh":"中国澳门路氹","area_tw":"中國澳門路氹","area_en":"Cotai, Macao, China","station_zh":"伦敦人站","station_tw":"倫敦人站","station_en":"Londoner Stop","category_zh":"下午茶","category_tw":"下午茶","category_en":"Afternoon Tea","suggested_stay":75,"tip_zh":"需提前预约，着装建议得体。","tip_tw":"需提前預約，著裝建議得體。","tip_en":"Reservation needed; smart casual attire.","zone":"cotai","zone_name_zh":"路氹","zone_name_tw":"路氹","zone_name_en":"Cotai","tags":["food","photo"],"suitable_for":["couple","solo"],"stay_time":75,"budget_level":"premium","type":"restaurant","walk_intensive":false,"guide_tip_zh":"高端预算专属，适合下午时段。","guide_tip_tw":"高端預算專屬，適合下午時段。","guide_tip_en":"Premium choice, best in the afternoon.","lat":22.1509,"lng":113.5649,"open_hours_zh":"14:00 - 17:30","open_hours_tw":"14:00 - 17:30","open_hours_en":"14:00 - 17:30","ticket_zh":"人均约 MOP 250 - 400","ticket_tw":"人均約 MOP 250 - 400","ticket_en":"About MOP 250 - 400 per person"},{"id":"parisian_buffet","name_zh":"巴黎人自助餐","name_tw":"巴黎人自助餐","name_en":"Parisian Buffet","desc_zh":"路氹巴黎人内的自助餐厅，海鲜与各国料理选择丰富。","desc_tw":"路氹巴黎人內的自助餐廳，海鮮與各國料理選擇豐富。","desc_en":"A buffet inside The Parisian Macao in Cotai with seafood and international dishes.","area_zh":"中国澳门路氹","area_tw":"中國澳門路氹","area_en":"Cotai, Macao, China","station_zh":"巴黎人站","station_tw":"巴黎人站","station_en":"Parisian Stop","category_zh":"自助餐","category_tw":"自助餐","category_en":"Buffet","suggested_stay":90,"tip_zh":"建议提前预约，周末人多。","tip_tw":"建議提前預約，週末人多。","tip_en":"Reserve ahead, especially at weekends.","zone":"cotai","zone_name_zh":"路氹","zone_name_tw":"路氹","zone_name_en":"Cotai","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":90,"budget_level":"premium","type":"restaurant","walk_intensive":false,"guide_tip_zh":"选择多，适合同行口味不一的团队。","guide_tip_tw":"選擇多，適合同行口味不一的團隊。","guide_tip_en":"Wide choice, good for groups with different tastes.","lat":22.1515,"lng":113.5663,"open_hours_zh":"11:30 - 22:00","open_hours_tw":"11:30 - 22:00","open_hours_en":"11:30 - 22:00","ticket_zh":"人均约 MOP 250 - 450","ticket_tw":"人均約 MOP 250 - 450","ticket_en":"About MOP 250 - 450 per person"},{"id":"bamboo_bbq","name_zh":"竹湾烧烤","name_tw":"竹灣燒烤","name_en":"Bamboo Bay BBQ","desc_zh":"路环竹湾海边的烧烤餐厅，可边吃边看海。","desc_tw":"路環竹灣海邊的燒烤餐廳，可邊吃邊看海。","desc_en":"A seaside barbecue restaurant at Bamboo Bay in Coloane with ocean views.","area_zh":"中国澳门路环","area_tw":"中國澳門路環","area_en":"Coloane, Macao, China","station_zh":"竹湾站","station_tw":"竹灣站","station_en":"Bamboo Bay Stop","category_zh":"烧烤餐厅","category_tw":"燒烤餐廳","category_en":"BBQ Restaurant","suggested_stay":70,"tip_zh":"户外座位受天气影响。","tip_tw":"戶外座位受天氣影響。","tip_en":"Outdoor seating depends on the weather.","zone":"coloane","zone_name_zh":"路环","zone_name_tw":"路環","zone_name_en":"Coloane","tags":["food"],"suitable_for":["couple","family"],"stay_time":70,"budget_level":"comfort","type":"restaurant","walk_intensive":false,"guide_tip_zh":"适合傍晚用餐，搭配海边散步。","guide_tip_tw":"適合傍晚用餐，搭配海邊散步。","guide_tip_en":"Good for dinner with a seaside walk.","lat":22.13,"lng":113.5536,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"},{"id":"coloane_cafe","name_zh":"路环咖啡","name_tw":"路環咖啡","name_en":"Coloane Cafe","desc_zh":"路环市区的小咖啡店，手冲咖啡与甜点深受游客喜爱。","desc_tw":"路環市區的小咖啡店，手沖咖啡與甜點深受遊客喜愛。","desc_en":"A small cafe in Coloane Village serving pour-over coffee and desserts.","area_zh":"中国澳门路环","area_tw":"中國澳門路環","area_en":"Coloane, Macao, China","station_zh":"路环市区站","station_tw":"路環市區站","station_en":"Coloane Village Stop","category_zh":"咖啡店","category_tw":"咖啡店","category_en":"Cafe","suggested_stay":30,"tip_zh":"座位不多，尖峰可能客满。","tip_tw":"座位不多，尖峰可能客滿。","tip_en":"Few seats; may fill up at peak times.","zone":"coloane","zone_name_zh":"路环","zone_name_tw":"路環","zone_name_en":"Coloane","tags":["food"],"suitable_for":["couple","family","elder","solo"],"stay_time":30,"budget_level":"economy","type":"restaurant","walk_intensive":false,"guide_tip_zh":"适合作为路环行程的休息点。","guide_tip_tw":"適合作為路環行程的休息點。","guide_tip_en":"A good rest stop during your Coloane day.","lat":22.133,"lng":113.5504,"open_hours_zh":"11:00 - 22:00","open_hours_tw":"11:00 - 22:00","open_hours_en":"11:00 - 22:00","ticket_zh":"按单消费","ticket_tw":"按單消費","ticket_en":"Pay per item"}]},"bus":{"metadata":{"version":"3.0","note_zh":"以下为演示用的简化交通网络，参考中国澳门真实巴士线路与步行距离设计，仅用于路线规划演示。","note_tw":"以下為演示用的簡化交通網路，參考中國澳門真實巴士路線與步行距離設計，僅用於路線規劃演示。","note_en":"A simplified transport network for demonstration only, loosely based on real bus routes and walking distances in Macao, China."},"config":{"bus_wait_minutes":6,"walk_speed_note":"步行时间已按一般游客步速估算"},"walk_links":[{"a":"ruins_st_paul","b":"senado_square","minutes":6,"desc_zh":"从大三巴牌坊沿大三巴街下坡步行约 6 分钟至议事亭前地","desc_tw":"從大三巴牌坊沿大三巴街下坡步行約 6 分鐘至議事亭前地","desc_en":"Walk about 6 minutes downhill along Rua de St. Paul's from the Ruins to Senado Square"},{"a":"ruins_st_paul","b":"mount_fortress","minutes":4,"desc_zh":"从大三巴牌坊旁的石阶上行约 4 分钟至大炮台","desc_tw":"從大三巴牌坊旁的石階上行約 4 分鐘至大炮台","desc_en":"Climb the steps beside the Ruins for about 4 minutes to Mount Fortress"},{"a":"mount_fortress","b":"senado_square","minutes":8,"desc_zh":"从大炮台经山坡步道步行约 8 分钟至议事亭前地","desc_tw":"從大炮台經山坡步道步行約 8 分鐘至議事亭前地","desc_en":"Walk about 8 minutes down the hillside path from Mount Fortress to Senado Square"},{"a":"senado_square","b":"a_ma_temple","minutes":14,"desc_zh":"从议事亭前地沿火船头街步行约 14 分钟至妈阁庙","desc_tw":"從議事亭前地沿火船頭街步行約 14 分鐘至媽閣廟","desc_en":"Walk about 14 minutes along Rua do Guimaraes from Senado Square to A-Ma Temple"},{"a":"ruins_st_paul","b":"rose_chapel","minutes":5,"desc_zh":"从大三巴牌坊步行约 5 分钟至玫瑰堂","desc_tw":"從大三巴牌坊步行約 5 分鐘至玫瑰堂","desc_en":"Walk 5 min from the Ruins to St. Dominic's Church"},{"a":"rose_chapel","b":"senado_square","minutes":3,"desc_zh":"从玫瑰堂步行约 3 分钟至议事亭前地","desc_tw":"從玫瑰堂步行約 3 分鐘至議事亭前地","desc_en":"Walk 3 min from the church to Senado Square"},{"a":"senado_square","b":"cathedral","minutes":4,"desc_zh":"从议事亭前地步行约 4 分钟至主教座堂","desc_tw":"從議事亭前地步行約 4 分鐘至主教座堂","desc_en":"Walk 4 min from Senado Square to the Cathedral"},{"a":"cathedral","b":"largo_santo_agostinho","minutes":5,"desc_zh":"从主教座堂步行约 5 分钟至岗顶前地","desc_tw":"從主教座堂步行約 5 分鐘至崗頂前地","desc_en":"Walk 5 min from the Cathedral to Largo de Santo Agostinho"},{"a":"largo_santo_agostinho","b":"st_lawrence","minutes":4,"desc_zh":"从岗顶前地步行约 4 分钟至圣老楞佐教堂","desc_tw":"從崗頂前地步行約 4 分鐘至聖老楞佐教堂","desc_en":"Walk 4 min to St. Lawrence's Church"},{"a":"st_lawrence","b":"a_ma_temple","minutes":8,"desc_zh":"从圣老楞佐教堂步行约 8 分钟至妈阁庙","desc_tw":"從聖老楞佐教堂步行約 8 分鐘至媽閣廟","desc_en":"Walk 8 min from the church to A-Ma Temple"},{"a":"a_ma_temple","b":"mandarin_house","minutes":6,"desc_zh":"从妈阁庙步行约 6 分钟至郑家大屋","desc_tw":"從媽閣廟步行約 6 分鐘至鄭家大屋","desc_en":"Walk 6 min from A-Ma Temple to the Mandarin House"},{"a":"mount_fortress","b":"camoes_garden","minutes":10,"desc_zh":"从大炮台经山路步行约 10 分钟至白鸽巢公园","desc_tw":"從大炮台經山路步行約 10 分鐘至白鴿巢公園","desc_en":"Walk 10 min downhill to Camoes Garden"},{"a":"camoes_garden","b":"ruins_st_paul","minutes":8,"desc_zh":"从白鸽巢公园步行约 8 分钟返回大三巴牌坊","desc_tw":"從白鴿巢公園步行約 8 分鐘返回大三巴牌坊","desc_en":"Walk 8 min back to the Ruins"},{"a":"mount_fortress","b":"guia_lighthouse","minutes":12,"desc_zh":"从大炮台沿东望洋山步行约 12 分钟至灯塔","desc_tw":"從大炮台沿東望洋山步行約 12 分鐘至燈塔","desc_en":"Walk 12 min along Guia Hill to the lighthouse"},{"a":"rua_da_cunha","b":"pak_tai_temple","minutes":6,"desc_zh":"从官也街步行约 6 分钟至北帝庙","desc_tw":"從官也街步行約 6 分鐘至北帝廟","desc_en":"Walk 6 min from Rua da Cunha to Pak Tai Temple"},{"a":"pak_tai_temple","b":"our_lady_carmel","minutes":4,"desc_zh":"从北帝庙步行约 4 分钟至嘉模圣母堂","desc_tw":"從北帝廟步行約 4 分鐘至嘉模聖母堂","desc_en":"Walk 4 min to the Church of Our Lady of Carmel"},{"a":"our_lady_carmel","b":"taipa_houses","minutes":5,"desc_zh":"从嘉模圣母堂步行约 5 分钟至龙环葡韵","desc_tw":"從嘉模聖母堂步行約 5 分鐘至龍環葡韻","desc_en":"Walk 5 min to the Taipa Houses"},{"a":"taipa_houses","b":"rua_da_cunha","minutes":7,"desc_zh":"从龙环葡韵步行约 7 分钟返回官也街","desc_tw":"從龍環葡韻步行約 7 分鐘返回官也街","desc_en":"Walk 7 min back to Rua da Cunha"},{"a":"venetian","b":"londoner","minutes":6,"desc_zh":"从威尼斯人经室内通道步行约 6 分钟至伦敦人","desc_tw":"從威尼斯人經室內通道步行約 6 分鐘至倫敦人","desc_en":"Walk 6 min indoors to the Londoner"},{"a":"londoner","b":"parisian_tower","minutes":5,"desc_zh":"从伦敦人步行约 5 分钟至巴黎人铁塔","desc_tw":"從倫敦人步行約 5 分鐘至巴黎人鐵塔","desc_en":"Walk 5 min to the Parisian Tower"},{"a":"parisian_tower","b":"studio_city","minutes":7,"desc_zh":"从巴黎人铁塔步行约 7 分钟至新濠影汇","desc_tw":"從巴黎人鐵塔步行約 7 分鐘至新濠影匯","desc_en":"Walk 7 min to Studio City"},{"a":"coloane_village","b":"tam_kung_temple","minutes":4,"desc_zh":"从路环市区步行约 4 分钟至谭公庙","desc_tw":"從路環市區步行約 4 分鐘至譚公廟","desc_en":"Walk 4 min to Tam Kung Temple"},{"a":"coloane_village","b":"andrews","minutes":2,"desc_zh":"从路环市区步行约 2 分钟至安德鲁饼店","desc_tw":"從路環市區步行約 2 分鐘至安德魯餅店","desc_en":"Walk 2 min to Lord Stow's Bakery"},{"a":"black_sand_beach","b":"bamboo_bay","minutes":15,"desc_zh":"从黑沙海滩沿海岸步行约 15 分钟至竹湾海滩","desc_tw":"從黑沙海灘沿海岸步行約 15 分鐘至竹灣海灘","desc_en":"Walk 15 min along the coast to Bamboo Bay"},{"a":"black_sand_beach","b":"coloane_seafood","minutes":3,"desc_zh":"从黑沙海滩步行约 3 分钟至海边葡国菜餐厅","desc_tw":"從黑沙海灘步行約 3 分鐘至海邊葡國菜餐廳","desc_en":"Walk 3 min to the seaside restaurant"},{"a":"coloane_village","b":"coloane_lighthouse","minutes":12,"desc_zh":"从路环市区步行约 12 分钟至路环灯塔","desc_tw":"從路環市區步行約 12 分鐘至路環燈塔","desc_en":"Walk 12 min to the Coloane Lighthouse"},{"a":"coloane_village","b":"seac_pai_van","minutes":10,"desc_zh":"从路环市区步行约 10 分钟至石排湾郊野公园","desc_tw":"從路環市區步行約 10 分鐘至石排灣郊野公園","desc_en":"Walk 10 min to Seac Pai Van Park"},{"a":"bamboo_bay","b":"bamboo_bbq","minutes":2,"desc_zh":"从竹湾海滩步行约 2 分钟至竹湾烧烤","desc_tw":"從竹灣海灘步行約 2 分鐘至竹灣燒烤","desc_en":"Walk 2 min to the BBQ restaurant"},{"a":"ruins_st_paul","b":"margarets","minutes":6,"desc_zh":"从大三巴牌坊步行约 6 分钟至玛嘉烈蛋挞","desc_tw":"從大三巴牌坊步行約 6 分鐘至瑪嘉烈蛋撻","desc_en":"Walk 6 min to Margaret's Cafe"},{"a":"senado_square","b":"yee_shun","minutes":2,"desc_zh":"从议事亭前地步行约 2 分钟至义顺牛奶公司","desc_tw":"從議事亭前地步行約 2 分鐘至義順牛奶公司","desc_en":"Walk 2 min to Yee Shun Milk Company"}],"bus_lines":[{"id":"L3","number":"3","name_zh":"3 路巴士","name_tw":"3 路巴士","name_en":"Bus Route 3","color":"#1f7a6b","stops":["a_ma_temple","senado_square","ruins_st_paul"],"minutes":[7,5]},{"id":"L10","number":"10","name_zh":"10 路巴士","name_tw":"10 路巴士","name_en":"Bus Route 10","color":"#c1663f","stops":["a_ma_temple","senado_square","rua_da_cunha"],"minutes":[7,20]},{"id":"L11","number":"11","name_zh":"11 路巴士","name_tw":"11 路巴士","name_en":"Bus Route 11","color":"#2b6e8f","stops":["senado_square","mount_fortress","rua_da_cunha"],"minutes":[5,22]},{"id":"L21A","number":"21A","name_zh":"21A 路巴士","name_tw":"21A 路巴士","name_en":"Bus Route 21A","color":"#7a5aa0","stops":["ruins_st_paul","senado_square","rua_da_cunha"],"minutes":[5,24]},{"id":"L2","number":"2","name_zh":"2 路巴士","name_tw":"2 路巴士","name_en":"Bus Route 2","color":"#3f7d58","stops":["a_ma_temple","st_lawrence","senado_square","cathedral","ruins_st_paul"],"minutes":[6,7,4,5]},{"id":"L6","number":"6","name_zh":"6 路巴士","name_tw":"6 路巴士","name_en":"Bus Route 6","color":"#8a5a2b","stops":["a_ma_temple","senado_square","camoes_garden","guia_lighthouse"],"minutes":[7,5,10]},{"id":"L15","number":"15","name_zh":"15 路巴士","name_tw":"15 路巴士","name_en":"Bus Route 15","color":"#b5495b","stops":["senado_square","taipa_houses","our_lady_carmel","rua_da_cunha"],"minutes":[16,4,5]},{"id":"L25","number":"25","name_zh":"25 路巴士","name_tw":"25 路巴士","name_en":"Bus Route 25","color":"#4a6fa5","stops":["a_ma_temple","senado_square","rua_da_cunha","coloane_village","black_sand_beach"],"minutes":[7,18,15,10]},{"id":"L26A","number":"26A","name_zh":"26A 路巴士","name_tw":"26A 路巴士","name_en":"Bus Route 26A","color":"#6b4c9a","stops":["ruins_st_paul","senado_square","rua_da_cunha","venetian","coloane_village","black_sand_beach"],"minutes":[5,18,8,15,10]},{"id":"LMT1","number":"MT1","name_zh":"MT1 路巴士","name_tw":"MT1 路巴士","name_en":"Bus Route MT1","color":"#2c7a7b","stops":["senado_square","golden_lotus","venetian","londoner"],"minutes":[6,12,5]}]},"itin":{"zh":{"multi_title":"多日全程攻略规划","multi_caption":"选好偏好，本地算法即时生成按天拆分的完整行程","days_label":"游玩天数","companions_label":"同行人员","preferences_label":"核心偏好（可多选）","budget_label":"预算水平","pace_label":"体力节奏","generate_btn":"生成全程攻略","comp_couple":"情侣/朋友","comp_family":"亲子游（带小孩）","comp_elder":"带长辈","comp_solo":"独自旅行","pref_history":"历史古迹","pref_food":"美食探店","pref_photo":"拍照打卡","pref_shopping":"购物娱乐","pref_nature":"自然风光","budget_economy":"经济游","budget_comfort":"舒适","budget_premium":"高端","pace_compact":"特种兵紧凑","pace_leisure":"悠闲慢游","itinerary_title":"你的 {days} 天中国澳门行程","day_title":"Day {day} · {zone}","period_morning":"上午","period_lunch":"午餐","period_afternoon":"下午","period_dinner":"晚餐","period_night":"夜间","tip_family":"亲子提示：{tip}","tip_elder":"长辈提示：{tip}","walk_minutes":"步行约 {minutes} 分钟","walk_generic":"步行约 8 分钟","bus_line":"搭乘 {line} 约 {minutes} 分钟","bus_generic":"搭乘巴士约 15 分钟","transport_label":"交通衔接","stay_unit":"建议停留 {minutes} 分钟","no_preference":"未选偏好时按经典路线安排。","summary":"共 {days} 天 · {count} 个地点 · 全程本地生成","replan":"重新规划","emergency_title":"紧急情况 · 景点临时关闭替换","emergency_caption":"若某景点临时不开放，勾选后系统会自动用同区域、同类型的新景点替换。","close_label":"关闭并替换","closed_badge":"已关闭","replaced_by":"原「{old}」已替换为「{new}」","no_replacement":"没有可用的替代景点，请放宽预算或偏好后重新规划。","emergency_note":"紧急情况替换仅影响被勾选的节点，交通衔接已自动重算。","export_itinerary":"导出行程文件","export_hours":"开放时间","export_ticket":"门票"},"tw":{"multi_title":"多日全程攻略規劃","multi_caption":"選好偏好，本地演算法即時產生按天拆分的完整行程","days_label":"遊玩天數","companions_label":"同行人員","preferences_label":"核心偏好（可多選）","budget_label":"預算水平","pace_label":"體力節奏","generate_btn":"產生全程攻略","comp_couple":"情侶/朋友","comp_family":"親子遊（帶小孩）","comp_elder":"帶長輩","comp_solo":"獨自旅行","pref_history":"歷史古蹟","pref_food":"美食探店","pref_photo":"拍照打卡","pref_shopping":"購物娛樂","pref_nature":"自然風光","budget_economy":"經濟遊","budget_comfort":"舒適","budget_premium":"高端","pace_compact":"特種兵緊湊","pace_leisure":"悠閒慢遊","itinerary_title":"你的 {days} 天中國澳門行程","day_title":"Day {day} · {zone}","period_morning":"上午","period_lunch":"午餐","period_afternoon":"下午","period_dinner":"晚餐","period_night":"夜間","tip_family":"親子提示：{tip}","tip_elder":"長輩提示：{tip}","walk_minutes":"步行約 {minutes} 分鐘","walk_generic":"步行約 8 分鐘","bus_line":"搭乘 {line} 約 {minutes} 分鐘","bus_generic":"搭乘巴士約 15 分鐘","transport_label":"交通銜接","stay_unit":"建議停留 {minutes} 分鐘","no_preference":"未選偏好時按經典路線安排。","summary":"共 {days} 天 · {count} 個地點 · 全程本地產生","replan":"重新規劃","emergency_title":"緊急情況 · 景點臨時關閉替換","emergency_caption":"若某景點臨時不開放，勾選後系統會自動用同區域、同類型的新景點替換。","close_label":"關閉並替換","closed_badge":"已關閉","replaced_by":"原「{old}」已替換為「{new}」","no_replacement":"沒有可用的替代景點，請放寬預算或偏好後重新規劃。","emergency_note":"緊急情況替換僅影響被勾選的節點，交通銜接已自動重算。","export_itinerary":"匯出行程檔案","export_hours":"開放時間","export_ticket":"門票"},"en":{"multi_title":"Multi-Day Itinerary Planner","multi_caption":"Pick your preferences and get a full day-by-day plan instantly, offline","days_label":"Travel days","companions_label":"Travel companions","preferences_label":"Core preferences (multi-select)","budget_label":"Budget level","pace_label":"Pace","generate_btn":"Plan my trip","comp_couple":"Couple / Friends","comp_family":"Family with kids","comp_elder":"With seniors","comp_solo":"Solo travel","pref_history":"History & heritage","pref_food":"Food & dining","pref_photo":"Photo spots","pref_shopping":"Shopping & fun","pref_nature":"Nature","budget_economy":"Economy","budget_comfort":"Comfort","budget_premium":"Premium","pace_compact":"Fast-paced","pace_leisure":"Leisurely","itinerary_title":"Your {days}-day Macao, China itinerary","day_title":"Day {day} · {zone}","period_morning":"Morning","period_lunch":"Lunch","period_afternoon":"Afternoon","period_dinner":"Dinner","period_night":"Night","tip_family":"Family tip: {tip}","tip_elder":"Senior tip: {tip}","walk_minutes":"Walk about {minutes} min","walk_generic":"Walk about 8 min","bus_line":"Take {line} for about {minutes} min","bus_generic":"Take a bus for about 15 min","transport_label":"Getting there","stay_unit":"Suggested stay {minutes} min","no_preference":"No preference selected; using a classic route.","summary":"{days} days · {count} stops · generated entirely offline","replan":"Re-plan route","emergency_title":"Emergency · Closed spot replacement","emergency_caption":"If a spot is unexpectedly closed, tick it and the system swaps in a new spot in the same area and category.","close_label":"Close & replace","closed_badge":"Closed","replaced_by":"Replaced '{old}' with '{new}'","no_replacement":"No replacement available. Try relaxing the budget or preferences and re-plan.","emergency_note":"Only the ticked stop is changed; transport hints are recalculated automatically.","export_itinerary":"Export itinerary file","export_hours":"Opening hours","export_ticket":"Admission"}},"codes":{"companions":["couple","family","elder","solo"],"preferences":["history","food","photo","shopping","nature"],"budgets":["economy","comfort","premium"],"paces":["compact","leisure"]}};
+let lang = 'tw';
+let apiKey = '';
+const chatLog = [];
+const SPOTS = {};
+DATA.spots.spots.forEach(function(s){ SPOTS[s.id] = s; });
+const LINE_BY_ID = {};
+DATA.bus.bus_lines.forEach(function(l){ LINE_BY_ID[l.id] = l; });
+const WAIT = DATA.bus.config.bus_wait_minutes;
+
+function t(key, vars){
+  vars = vars || {};
+  let s = (DATA.texts[lang] && DATA.texts[lang][key]) || DATA.texts.tw[key] || key;
+  for (const k of Object.keys(vars)) { s = s.split('{'+k+'}').join(String(vars[k])); }
+  return s;
+}
+function it(key, vars){
+  vars = vars || {};
+  let s = (DATA.itin[lang] && DATA.itin[lang][key]) || DATA.itin.tw[key] || key;
+  for (const k of Object.keys(vars)) { s = s.split('{'+k+'}').join(String(vars[k])); }
+  return s;
+}
+function loc(obj, field){ return obj[field+'_'+lang] || obj[field+'_tw'] || obj[field+'_en'] || ''; }
+function sname(s){ return loc(s,'name'); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function buildGraph(){
+  const g = {};
+  Object.keys(SPOTS).forEach(function(id){ g[id] = []; });
+  DATA.bus.walk_links.forEach(function(l){
+    g[l.a].push({to:l.b, mode:'walk', minutes:l.minutes, desc:l, from_id:l.a});
+    g[l.b].push({to:l.a, mode:'walk', minutes:l.minutes, desc:l, from_id:l.b});
+  });
+  DATA.bus.bus_lines.forEach(function(line){
+    const stops = line.stops, mins = line.minutes;
+    for (let i=0;i<stops.length-1;i++){
+      const ride = parseInt(mins[i]) || 5;
+      g[stops[i]].push({to:stops[i+1], mode:'bus', minutes:ride, line_id:line.id});
+      g[stops[i+1]].push({to:stops[i], mode:'bus', minutes:ride, line_id:line.id});
+    }
+  });
+  return g;
+}
+const GRAPH = buildGraph();
+
+function dijkstra(origin, dest){
+  const keyOf = function(n,l){ return n + '|' + (l || '-'); };
+  const startKey = keyOf(origin, null);
+  const dist = new Map(), prev = new Map(), visited = new Set();
+  const states = [[0, origin, null]];
+  dist.set(startKey, 0);
+  while (states.length){
+    states.sort(function(a,b){ return a[0]-b[0]; });
+    const cur = states.shift();
+    const k = keyOf(cur[1], cur[2]);
+    if (visited.has(k)) continue;
+    visited.add(k);
+    (GRAPH[cur[1]] || []).forEach(function(e){
+      const extra = (e.mode === 'bus' && e.line_id !== cur[2]) ? WAIT : 0;
+      const nl = (e.mode === 'bus') ? e.line_id : null;
+      const nc = cur[0] + e.minutes + extra;
+      const nk = keyOf(e.to, nl);
+      if (nc < (dist.has(nk) ? dist.get(nk) : Infinity)){
+        dist.set(nk, nc); prev.set(nk, [k, e]); states.push([nc, e.to, nl]);
+      }
+    });
+  }
+  let bestKey = null, bestCost = Infinity;
+  for (const [k,c] of dist){ if (k.indexOf(dest + '|') === 0 && c < bestCost){ bestCost = c; bestKey = k; } }
+  if (!bestKey) return null;
+  const nodes = [dest], edges = [];
+  let cursor = bestKey;
+  while (cursor !== startKey){
+    const rec = prev.get(cursor);
+    if (!rec) return null;
+    edges.push(rec[1]); nodes.push(rec[0].split('|')[0]); cursor = rec[0];
+  }
+  nodes.reverse(); edges.reverse();
+  return {nodes:nodes, edges:edges};
+}
+
+function buildSteps(nodes, edges){
+  const steps = [];
+  let walk = 0, bus = 0, wait = 0, segments = 0, i = 0;
+  const icons = {walk:'→', wait:'◷', board:'●', bus:'▬', alight:'◎'};
+  const colors = {walk:'#1f7a6b', wait:'#c1663f', board:'#2b6e8f', bus:'#7a5aa0', alight:'#145c52'};
+  while (i < edges.length){
+    const e = edges[i];
+    if (e.mode === 'walk'){
+      const text = (e.from_id === e.desc.a) ? loc(e.desc,'desc')
+        : t('walk_reverse', {frm:sname(SPOTS[e.from_id]), to:sname(SPOTS[e.to]), minutes:e.minutes});
+      steps.push({kind:'walk', minutes:e.minutes, text:text, icon:icons.walk, color:colors.walk});
+      walk += e.minutes; i++; continue;
+    }
+    const lineId = e.line_id;
+    let end = i, ride = 0, stops = 0;
+    while (end < edges.length && edges[end].mode === 'bus' && edges[end].line_id === lineId){
+      ride += edges[end].minutes; stops++; end++;
+    }
+    const needWait = !(i > 0 && edges[i-1].mode === 'bus' && edges[i-1].line_id === lineId);
+    if (needWait){
+      steps.push({kind:'wait', minutes:WAIT, text:t('step_wait',{minutes:WAIT}), icon:icons.wait, color:colors.wait});
+      wait += WAIT;
+    }
+    const board = loc(SPOTS[nodes[i]],'station');
+    const alightSpot = SPOTS[nodes[end]];
+    const alight = loc(alightSpot,'station');
+    const line = loc(LINE_BY_ID[lineId],'name');
+    steps.push({kind:'board', minutes:0, text:t('step_board',{station:board,line:line}), icon:icons.board, color:colors.board});
+    steps.push({kind:'bus', minutes:ride, text:t('step_ride',{line:line,stops:stops,minutes:ride}), icon:icons.bus, color:colors.bus});
+    steps.push({kind:'alight', minutes:0, text:t('step_alight',{station:alight,spot:sname(alightSpot)}), icon:icons.alight, color:colors.alight});
+    bus += ride; segments++; i = end;
+  }
+  return {steps:steps, walk:walk, bus:bus, wait:wait, transfers:Math.max(0, segments-1)};
+}
+
+function renderRoute(){
+  const origin = document.getElementById('fromSel').value;
+  const dest = document.getElementById('toSel').value;
+  const warning = document.getElementById('warning');
+  const result = document.getElementById('result');
+  if (origin === dest){ warning.innerHTML = '<div class="warn">'+esc(t('same_spot_warning'))+'</div>'; result.innerHTML=''; return; }
+  warning.innerHTML = '';
+  const path = dijkstra(origin, dest);
+  if (!path){ warning.innerHTML = '<div class="warn">'+esc(t('plan_error',{error:'no path'}))+'</div>'; result.innerHTML=''; return; }
+  const r = buildSteps(path.nodes, path.edges);
+  const total = r.walk + r.bus + r.wait;
+  const modeLabel = r.bus > 0 ? t('mode_walk_bus') : t('mode_walk');
+  let html = '<h3 style="color:#145c52;margin:16px 0 6px">'+esc(t('result_title'))+'</h3>';
+  html += '<div style="font-weight:600">'+esc(sname(SPOTS[origin]))+' → '+esc(sname(SPOTS[dest]))+'</div>';
+  html += '<span class="badge badge-warm" style="margin-top:6px">'+esc(modeLabel)+'</span>';
+  const metrics = [
+    [t('stat_total'), total, t('min_unit')], [t('stat_walk'), r.walk, t('min_unit')],
+    [t('stat_bus'), r.bus, t('min_unit')], [t('stat_wait'), r.wait, t('min_unit')],
+    [t('stat_transfers'), r.transfers, t('transfer_unit')]
+  ];
+  html += '<div class="metrics">';
+  metrics.forEach(function(m){
+    html += '<div class="metric"><div class="lab">'+esc(m[0])+'</div><div class="val">'+m[1]+'</div><div class="unit">'+esc(m[2])+'</div></div>';
+  });
+  html += '</div><div class="label">'+esc(t('timeline_title'))+'</div><div class="timeline">';
+  r.steps.forEach(function(s){
+    html += '<div class="step"><span class="dot" style="background:'+s.color+'">'+s.icon+'</span>';
+    html += '<span class="step-text">'+esc(s.text)+'</span><span class="step-time">'+s.minutes+' '+esc(t('min_unit'))+'</span></div>';
+  });
+  html += '</div><div class="caption">'+esc(t('route_disclaimer'))+'</div>';
+  html += '<details><summary>'+esc(t('detail_toggle'))+'</summary><div style="font-size:13px;margin-top:8px">';
+  html += esc(r.steps.map(function(s){return s.text;}).join(' '));
+  html += '</div><div class="caption">'+esc(t('step_summary',{minutes:total}))+'</div></details>';
+  html += '<div class="label" style="margin-top:14px">'+esc(t('stay_title'))+'</div><div class="cards">';
+  [[SPOTS[origin],t('stay_origin')],[SPOTS[dest],t('stay_dest')]].forEach(function(pair){
+    html += '<div class="spot"><div class="meta">'+esc(pair[1])+'</div><h4>'+esc(sname(pair[0]))+'</h4>';
+    html += '<span class="stay">'+esc(t('min_unit'))+' '+pair[0].suggested_stay+'</span></div>';
+  });
+  html += '</div><div class="label" style="margin-top:14px">'+esc(t('spot_preview_title'))+'</div><div class="cards">';
+  [SPOTS[origin], SPOTS[dest]].forEach(function(s){
+    html += '<div class="spot"><h4>'+esc(sname(s))+'</h4>';
+    html += '<div class="meta">'+esc(loc(s,'area'))+' · '+esc(loc(s,'category'))+'</div>';
+    html += '<div class="desc">'+esc(loc(s,'desc'))+'</div>';
+    html += '<div class="tip"><b>'+esc(t('tip_label'))+'：</b>'+esc(loc(s,'tip'))+'</div></div>';
+  });
+  html += '</div>';
+  result.innerHTML = html;
+}
+
+const MAP_LAT_MIN=22.119, MAP_LAT_MAX=22.215, MAP_LNG_MIN=113.530, MAP_LNG_MAX=113.568;
+const MAP_W=460, MAP_H=720, MAP_PX=30, MAP_PY=30;
+const KM_LAT=110.57, KM_LNG=111.32*Math.cos(22.16*Math.PI/180), MAP_SCALE=60;
+const MAP_IN_W=MAP_W-2*MAP_PX, MAP_IN_H=MAP_H-2*MAP_PY;
+const MAP_DRAW_W=(MAP_LNG_MAX-MAP_LNG_MIN)*KM_LNG*MAP_SCALE;
+const MAP_DRAW_H=(MAP_LAT_MAX-MAP_LAT_MIN)*KM_LAT*MAP_SCALE;
+const MAP_OFF_X=(MAP_IN_W-MAP_DRAW_W)/2, MAP_OFF_Y=(MAP_IN_H-MAP_DRAW_H)/2;
+const ZONE_COLORS={historic:'#1f7a6b',taipa:'#c1663f',cotai:'#7a5aa0',coloane:'#2b6e8f'};
+function project(lat,lng){
+  return [MAP_PX+MAP_OFF_X+(lng-MAP_LNG_MIN)*KM_LNG*MAP_SCALE,
+          MAP_PY+MAP_OFF_Y+(MAP_LAT_MAX-lat)*KM_LAT*MAP_SCALE];
+}
+function osmUrl(s){
+  if(!s.lat||!s.lng) return 'https://www.openstreetmap.org/search?query=Macao';
+  return 'https://www.openstreetmap.org/?mlat='+s.lat+'&mlon='+s.lng+'#map=17/'+s.lat+'/'+s.lng;
+}
+const COASTLINES={
+  peninsula:[[22.213,113.540],[22.213,113.548],[22.209,113.554],[22.204,113.558],[22.198,113.559],[22.193,113.556],[22.190,113.549],[22.189,113.542],[22.192,113.536],[22.198,113.534],[22.205,113.534],[22.210,113.536]],
+  taipa:[[22.163,113.550],[22.163,113.556],[22.160,113.560],[22.156,113.560],[22.152,113.557],[22.151,113.552],[22.154,113.548],[22.159,113.547]],
+  cotai:[[22.151,113.552],[22.152,113.560],[22.150,113.568],[22.146,113.568],[22.142,113.560],[22.141,113.552],[22.145,113.548],[22.149,113.549]],
+  coloane:[[22.140,113.549],[22.139,113.557],[22.135,113.562],[22.130,113.564],[22.125,113.560],[22.122,113.555],[22.121,113.550],[22.124,113.545],[22.130,113.543],[22.136,113.545]]
+};
+const NEIGHBOR=[
+  [[22.216,113.530],[22.216,113.546],[22.211,113.539],[22.202,113.531],[22.216,113.530]],
+  [[22.137,113.530],[22.122,113.534],[22.119,113.545],[22.124,113.542],[22.133,113.535],[22.137,113.530]]
+];
+const REGION_ANCHORS={historic:[22.203,113.542],taipa:[22.157,113.554],cotai:[22.146,113.560],coloane:[22.130,113.553]};
+const REGION_NAMES={
+  historic:['澳门半岛','澳門半島','Peninsula'], taipa:['氹仔','氹仔','Taipa'],
+  cotai:['路氹','路氹','Cotai'], coloane:['路环','路環','Coloane']
+};
+function zoneOutlines(){
+  let s='<rect x="0" y="0" width="'+MAP_W+'" height="'+MAP_H+'" fill="#dcecf0"/>';
+  NEIGHBOR.forEach(function(poly){
+    s+='<polygon points="'+poly.map(function(p){const q=project(p[0],p[1]);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ')+'" fill="#d8ddd8" fill-opacity="0.9" stroke="#b9c2bd" stroke-width="0.8"/>';
+  });
+  const map={peninsula:['historic','#1f7a6b'],taipa:['taipa','#c1663f'],cotai:['cotai','#7a5aa0'],coloane:['coloane','#2b6e8f']};
+  Object.keys(map).forEach(function(k){
+    s+='<polygon points="'+COASTLINES[k].map(function(p){const q=project(p[0],p[1]);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ')+'" fill="#f4f1e3" stroke="'+map[k][1]+'" stroke-width="1.6"/>';
+  });
+  Object.keys(REGION_ANCHORS).forEach(function(z){
+    const q=project(REGION_ANCHORS[z][0],REGION_ANCHORS[z][1]);
+    const li=lang==='zh'?0:(lang==='en'?2:1);
+    s+='<text x="'+q[0].toFixed(1)+'" y="'+q[1].toFixed(1)+'" font-size="12" font-weight="500" text-anchor="middle" fill="'+ZONE_COLORS[z]+'" opacity="0.85">'+esc(REGION_NAMES[z][li])+'</text>';
+  });
+  s+='<g transform="translate(410,60)"><path d="M0,-16 L5,6 L0,1 L-5,6 Z" fill="#145c52"/><text x="0" y="20" font-size="11" text-anchor="middle" fill="#145c52">N</text></g>';
+  return s;
+}
+function labelWidth(text){
+  let cjk=0; for(const ch of text) if(ch.charCodeAt(0)>127) cjk++;
+  return Math.max(36, cjk*11+(text.length-cjk)*6+14);
+}
+function renderMap(highlight,order,containerId){
+  highlight=highlight||new Set(); order=order||[];
+  const idx={}; order.forEach(function(id,i){idx[id]=i+1;});
+  let svg='<svg viewBox="0 0 '+MAP_W+' '+MAP_H+'" role="img" style="border:1px solid #cfe0d8;border-radius:12px">'+
+          '<style>.mv-marker .mv-tip{display:none;pointer-events:none}.mv-marker:hover .mv-tip{display:block}</style>'+zoneOutlines();
+  DATA.spots.spots.forEach(function(s){
+    if(!s.lat||!s.lng) return;
+    const q=project(s.lat,s.lng), hl=highlight.has(s.id);
+    const color=ZONE_COLORS[s.zone]||'#555', r=hl?7:4.5;
+    const name=sname(s), w=labelWidth(name), ty=q[1]>40?q[1]-14:q[1]+24;
+    svg+='<g class="mv-marker"><a href="'+osmUrl(s)+'" target="_blank" rel="noopener">'+
+         '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+r+'" fill="'+color+'" '+
+         'fill-opacity="'+(hl?0.95:0.8)+'" stroke="'+(hl?'#8a4a26':'#fff')+'" stroke-width="'+(hl?2:1)+'">'+
+         '<title>'+esc(name)+'</title></circle></a>'+
+         '<g class="mv-tip" transform="translate('+q[0].toFixed(1)+','+ty.toFixed(1)+')">'+
+         '<rect x="'+(-w/2).toFixed(1)+'" y="-15" width="'+w+'" height="18" rx="5" fill="#145c52" fill-opacity="0.95"/>'+
+         '<text x="0" y="-2" font-size="11" fill="#ffffff" text-anchor="middle">'+esc(name)+'</text></g>';
+    if(idx[s.id]) svg+='<text x="'+q[0].toFixed(1)+'" y="'+(q[1]-10).toFixed(1)+'" font-size="10" font-weight="500" text-anchor="middle" fill="#8a4a26">'+idx[s.id]+'</text>';
+    svg+='</g>';
+  });
+  svg+='</svg>';
+  const box=document.getElementById(containerId||'mapBox');
+  if(box) box.innerHTML=svg;
+}
+
+function transportHint(a, b){
+  for (const link of DATA.bus.walk_links){
+    if ((link.a===a.id && link.b===b.id) || (link.b===a.id && link.a===b.id)){
+      return it('walk_minutes',{minutes:link.minutes});
+    }
+  }
+  for (const line of DATA.bus.bus_lines){
+    const i = line.stops.indexOf(a.id), j = line.stops.indexOf(b.id);
+    if (i>=0 && j>=0){
+      const lo = Math.min(i,j), hi = Math.max(i,j);
+      let m = 0; for (let k=lo;k<hi;k++) m += parseInt(line.minutes[k]) || 0;
+      return it('bus_line',{line:loc(line,'name'),minutes:m||6});
+    }
+  }
+  return a.zone === b.zone ? it('walk_generic') : it('bus_generic');
+}
+
+function makeRng(seed){
+  let a = (seed >>> 0) || 1;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function eligiblePlaces(comp, budget, closedIds){
+  const rank = {economy:0, comfort:1, premium:2};
+  const closed = new Set(closedIds||[]);
+  let places = DATA.spots.spots.filter(function(s){ return !closed.has(s.id); });
+  if (comp === 'family' || comp === 'elder') places = places.filter(function(s){ return !s.walk_intensive; });
+  return places.filter(function(s){ return s.type === 'spot' || (rank[s.budget_level||'comfort'] <= rank[budget]); });
+}
+
+function scoreOf(s, prefs, comp){
+  let v = 0;
+  (s.tags||[]).forEach(function(tag){ if (prefs.indexOf(tag) >= 0) v += 3; });
+  if ((s.suitable_for||[]).indexOf(comp) >= 0) v += 2;
+  return v;
+}
+
+function makeItem(pick, time, period, prev, comp){
+  let tip = loc(pick,'guide_tip');
+  if (comp === 'family') tip = it('tip_family',{tip:tip});
+  else if (comp === 'elder') tip = it('tip_elder',{tip:tip});
+  return {time:time, period:it('period_'+period), spot_id:pick.id, name:sname(pick),
+          stay:pick.stay_time||pick.suggested_stay, type:pick.type, tip:tip,
+          open_hours:loc(pick,'open_hours'), ticket:loc(pick,'ticket'),
+          transport:prev ? transportHint(prev,pick) : ''};
+}
+
+function generateItinerary(days, comp, prefs, budget, pace, seed, closedIds){
+  const rng = makeRng(seed||1);
+  const places = eligiblePlaces(comp, budget, closedIds);
+  function score(s){ return scoreOf(s, prefs, comp); }
+  const zones = {};
+  places.forEach(function(s){ (zones[s.zone] = zones[s.zone] || []).push(s); });
+  Object.keys(zones).forEach(function(z){
+    zones[z].sort(function(a,b){ return (score(b)-score(a)) || (a.stay_time-b.stay_time) || (rng()-0.5); });
+  });
+  const zoneOrder = Object.keys(zones).sort(function(a,b){
+    const sa = zones[a].reduce(function(x,s){ return x+score(s); },0)/zones[a].length;
+    const sb = zones[b].reduce(function(x,s){ return x+score(s); },0)/zones[b].length;
+    return (sb-sa) || (rng()-0.5);
+  });
+  if (!zoneOrder.length) return {ok:false, days:[], summary:it('no_replacement')};
+  const slots = pace === 'compact'
+    ? [['09:00','morning'],['10:45','morning'],['12:30','lunch'],['14:30','afternoon'],['16:15','afternoon'],['18:30','dinner']]
+    : [['09:30','morning'],['12:30','lunch'],['15:00','afternoon'],['18:30','dinner']];
+  const used = new Set(), result = [];
+  let total = 0;
+  for (let d=0; d<days; d++){
+    const zone = zoneOrder[d % zoneOrder.length];
+    const pool = zones[zone].slice().sort(function(a,b){
+      const ua = used.has(a.id)?1:0, ub = used.has(b.id)?1:0;
+      return (ua-ub) || (score(b)-score(a)) || (rng()-0.5);
+    });
+    const dayUsed = new Set(), items = [];
+    let prev = null;
+    for (let i=0; i<Math.min(slots.length,pool.length); i++){
+      const period = slots[i][1];
+      const wanted = (period==='lunch'||period==='dinner') ? 'restaurant' : 'spot';
+      let cands = pool.filter(function(s){ return !used.has(s.id) && !dayUsed.has(s.id) && s.type===wanted; });
+      if (!cands.length) cands = pool.filter(function(s){ return !dayUsed.has(s.id) && s.type===wanted; });
+      if (!cands.length) cands = pool.filter(function(s){ return !dayUsed.has(s.id); });
+      if (!cands.length) break;
+      cands.sort(function(a,b){ return score(b)-score(a); });
+      const pick = cands[Math.floor(rng()*Math.min(cands.length,3))];
+      used.add(pick.id); dayUsed.add(pick.id);
+      items.push(makeItem(pick, slots[i][0], period, prev, comp));
+      prev = pick; total++;
+    }
+    result.push({day:d+1, zone:zone, zone_name:loc(pool[0],'zone_name')||zone, items:items});
+  }
+  return {ok:true, days:result, seed:(seed||1),
+          closed_ids:(closedIds||[]).slice(),
+          summary:it('summary',{days:days,count:total}), note:prefs.length?'':it('no_preference')};
+}
+
+function replaceClosedSpot(plan, dayIdx, itemIdx, comp, prefs, budget, seed){
+  const result = JSON.parse(JSON.stringify(plan));
+  const day = result.days[dayIdx], item = day.items[itemIdx];
+  const oldSpot = SPOTS[item.spot_id];
+  if (!oldSpot) return result;
+  const closed = new Set(result.closed_ids||[]); closed.add(oldSpot.id);
+  const used = new Set();
+  result.days.forEach(function(d){ d.items.forEach(function(itm){ used.add(itm.spot_id); }); });
+  used.delete(oldSpot.id);
+  const pool = eligiblePlaces(comp, budget, Array.from(closed)).filter(function(s){ return !used.has(s.id); });
+  const zone = oldSpot.zone, typ = oldSpot.type;
+  const tiers = [
+    pool.filter(function(s){ return s.zone===zone && s.type===typ; }),
+    pool.filter(function(s){ return s.zone===zone; }),
+    pool.filter(function(s){ return s.type===typ; }),
+    pool
+  ];
+  const cands = tiers.find(function(t){ return t.length>0; }) || [];
+  if (!cands.length){ item.replacement_error = it('no_replacement'); return result; }
+  cands.sort(function(a,b){ return scoreOf(b,prefs,comp)-scoreOf(a,prefs,comp); });
+  const rng = makeRng(seed||1);
+  const pick = cands[Math.floor(rng()*Math.min(cands.length,3))];
+  const oldName = item.name;
+  item.spot_id = pick.id; item.name = sname(pick);
+  item.stay = pick.stay_time||pick.suggested_stay; item.type = pick.type;
+  item.open_hours = loc(pick,'open_hours'); item.ticket = loc(pick,'ticket');
+  item.tip = loc(pick,'guide_tip');
+  if (comp === 'family') item.tip = it('tip_family',{tip:item.tip});
+  else if (comp === 'elder') item.tip = it('tip_elder',{tip:item.tip});
+  if (itemIdx > 0){
+    const prevSpot = SPOTS[day.items[itemIdx-1].spot_id];
+    item.transport = prevSpot ? transportHint(prevSpot,pick) : '';
+  } else item.transport = '';
+  if (itemIdx+1 < day.items.length){
+    const nextSpot = SPOTS[day.items[itemIdx+1].spot_id];
+    day.items[itemIdx+1].transport = nextSpot ? transportHint(pick,nextSpot) : '';
+  }
+  item.replaced = {old:oldName, new:item.name,
+    text:it('replaced_by',{old:oldName,new:item.name})};
+  result.closed_ids = Array.from(closed);
+  result.seed = seed;
+  return result;
+}
+
+function renderItinerary(){
+  document.getElementById('multiTitle').textContent = it('multi_title');
+  document.getElementById('multiCaption').textContent = it('multi_caption');
+  document.getElementById('daysLabel').textContent = it('days_label');
+  document.getElementById('compLabel').textContent = it('companions_label');
+  document.getElementById('budgetLabel').textContent = it('budget_label');
+  document.getElementById('paceLabel').textContent = it('pace_label');
+  document.getElementById('prefLabel').textContent = it('preferences_label');
+  document.getElementById('genItinBtn').textContent = it('generate_btn');
+  document.getElementById('replanBtn').textContent = it('replan');
+
+  function fillSelect(id, codes, prefix, selected){
+    const sel = document.getElementById(id);
+    sel.innerHTML = '';
+    codes.forEach(function(code){
+      const op = document.createElement('option');
+      op.value = code; op.textContent = it(prefix+code);
+      if (code === selected) op.selected = true;
+      sel.appendChild(op);
+    });
+  }
+  fillSelect('compSel', DATA.codes.companions, 'comp_', document.getElementById('compSel').value || 'couple');
+  fillSelect('budgetSel', DATA.codes.budgets, 'budget_', document.getElementById('budgetSel').value || 'comfort');
+  fillSelect('paceSel', DATA.codes.paces, 'pace_', document.getElementById('paceSel').value || 'leisure');
+
+  if (!window._prefsSelected) window._prefsSelected = [DATA.codes.preferences[0], DATA.codes.preferences[1]];
+  const prefBox = document.getElementById('prefBox');
+  prefBox.innerHTML = DATA.codes.preferences.map(function(code){
+    return '<label style="font-size:13px"><input type="checkbox" class="pref-chk" value="'+code+'" '+
+      (window._prefsSelected.indexOf(code)>=0?'checked':'')+'> '+it('pref_'+code)+'</label>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.pref-chk'), function(chk){
+    chk.addEventListener('change', function(){
+      window._prefsSelected = Array.prototype.map.call(document.querySelectorAll('.pref-chk:checked'), function(el){ return el.value; });
+      drawItinerary();
+    });
+  });
+  drawItinerary();
+}
+
+function drawItinerary(reuse){
+  const days = Math.max(1, Math.min(7, parseInt(document.getElementById('daysInput').value,10) || 3));
+  const comp = document.getElementById('compSel').value || 'couple';
+  const budget = document.getElementById('budgetSel').value || 'comfort';
+  const pace = document.getElementById('paceSel').value || 'leisure';
+  const prefs = Array.prototype.map.call(document.querySelectorAll('.pref-chk:checked'), function(el){ return el.value; });
+  const key = [days,comp,budget,pace,prefs.slice().sort().join(',')].join('|');
+  if (!reuse || !window._itin || window._itin.key !== key){
+    window._itinSeed = (window._itinSeed||0) + 1;
+    window._itin = {key:key, seed:window._itinSeed, closedIds:[],
+      plan:generateItinerary(days,comp,prefs,budget,pace,window._itinSeed,[])};
+  }
+  const plan = window._itin.plan;
+  const box = document.getElementById('itinResult');
+  if (!plan.ok){ box.innerHTML = '<div class="warn">'+esc(plan.summary)+'</div>'; return; }
+  let html = '<h3 style="color:#145c52;margin:16px 0 4px">'+esc(it('itinerary_title',{days:days}))+'</h3>';
+  html += '<div class="caption">'+esc(plan.summary)+'</div>';
+  if (plan.note) html += '<div class="caption">'+esc(plan.note)+'</div>';
+  html += '<div class="emergency-box"><b>'+esc(it('emergency_title'))+'</b><br>'+esc(it('emergency_caption'))+'</div>';
+  plan.days.forEach(function(day, di){
+    html += '<div class="day-title">'+esc(it('day_title',{day:day.day,zone:day.zone_name}))+'</div>';
+    day.items.forEach(function(item, ii){
+      html += '<div class="itin-item"><div class="it-time">'+esc(item.time)+'<span class="it-period">'+esc(item.period)+'</span></div>';
+      html += '<div class="it-body"><div class="it-name">'+esc(item.name)+'<span class="it-stay">'+esc(it('stay_unit',{minutes:item.stay}))+'</span></div>';
+      if (item.open_hours||item.ticket) html += '<div class="it-info">'+esc(t('map_open_hours'))+'：'+esc(item.open_hours||'')+' · '+esc(t('map_ticket'))+'：'+esc(item.ticket||'')+'</div>';
+      html += '<div class="it-tip">'+esc(item.tip)+'</div>';
+      if (item.transport) html += '<div class="it-transport">'+esc(it('transport_label'))+'：'+esc(item.transport)+'</div>';
+      if (item.replaced) html += '<div class="it-replaced">'+esc(item.replaced.text)+'</div>';
+      if (item.replacement_error) html += '<div class="it-replaced">'+esc(item.replacement_error)+'</div>';
+      html += '<label class="it-close"><input type="checkbox" class="close-chk" data-d="'+di+'" data-i="'+ii+'"'
+        +(window._closedChecks && window._closedChecks[di+'_'+ii]?' checked':'')+'> '+esc(it('close_label'))+'</label>';
+      html += '</div></div>';
+    });
+  });
+  html += '<div class="caption">'+esc(it('emergency_note'))+'</div>';
+  box.innerHTML = html;
+  const order = [];
+  plan.days.forEach(function(d){ d.items.forEach(function(itm){ order.push(itm.spot_id); }); });
+  renderMap(new Set(order), order, 'tripMapBox');
+  window._closedChecks = window._closedChecks || {};
+  Array.prototype.forEach.call(document.querySelectorAll('.close-chk'), function(chk){
+    chk.addEventListener('change', function(){
+      const di = parseInt(chk.getAttribute('data-d'),10), ii = parseInt(chk.getAttribute('data-i'),10);
+      if (chk.checked){
+        const cid = window._itin.plan.days[di].items[ii].spot_id;
+        if (window._itin.closedIds.indexOf(cid) < 0) window._itin.closedIds.push(cid);
+        const newPlan = replaceClosedSpot(window._itin.plan, di, ii, comp, prefs, budget, (window._itin.seed||1)+100+di*10+ii);
+        window._itin.plan = newPlan;
+        window._closedChecks[di+'_'+ii] = true;
+      } else {
+        delete window._closedChecks[di+'_'+ii];
+      }
+      drawItinerary(true);
+    });
+  });
+}
+
+function replanItinerary(){
+  window._itinSeed = (window._itinSeed||0) + 1;
+  const days = Math.max(1, Math.min(7, parseInt(document.getElementById('daysInput').value,10) || 3));
+  const comp = document.getElementById('compSel').value || 'couple';
+  const budget = document.getElementById('budgetSel').value || 'comfort';
+  const pace = document.getElementById('paceSel').value || 'leisure';
+  const prefs = Array.prototype.map.call(document.querySelectorAll('.pref-chk:checked'), function(el){ return el.value; });
+  const key = [days,comp,budget,pace,prefs.slice().sort().join(',')].join('|');
+  window._itin = {key:key, seed:window._itinSeed, closedIds:[],
+    plan:generateItinerary(days,comp,prefs,budget,pace,window._itinSeed,[])};
+  window._closedChecks = {};
+  drawItinerary(true);
+}
+
+function offlineAnswer(question){
+  const text = String(question || '').toLowerCase();
+  let best = null, score = 0;
+  DATA.faqs.forEach(function(item){
+    let s = 0;
+    item.keywords.forEach(function(kw){ if (text.indexOf(kw.toLowerCase()) >= 0) s++; });
+    if (s > score){ score = s; best = item; }
+  });
+  if (best) return loc(best,'q') + '\n\n' + loc(best,'a');
+  return t('no_answer');
+}
+
+function systemPrompt(){
+  const summary = Object.keys(SPOTS).map(function(id){ return sname(SPOTS[id]) + '（' + loc(SPOTS[id],'area') + '）'; }).join('；');
+  if (lang === 'en') return 'You are the Macao AI Travel Guide (Macao, China). Answer visitors concisely in English using this spot data: ' + summary + '. If out of scope, point users to the route planner or FAQ.';
+  if (lang === 'zh') return '你是「中国澳门 AI 旅游向导」，请用简体中文简洁友好地回答游客问题。景点资料：' + summary + '。若超出范围，请引导使用路线规划或常见问题。';
+  return '你是「中國澳門 AI 旅遊向導」，請用繁體中文簡潔友善地回答遊客問題。景點資料：' + summary + '。若超出範圍，請引導使用路線規劃或常見問題。';
+}
+
+async function callAI(question){
+  const model = (document.getElementById('modelInput').value || 'gpt-4o-mini').trim();
+  try{
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+      body:JSON.stringify({model:model, messages:[{role:'system',content:systemPrompt()},{role:'user',content:question}], temperature:0.4, max_tokens:600})
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json.choices[0].message.content.trim();
+  }catch(e){ return null; }
+}
+
+function renderChatLog(){
+  const box = document.getElementById('chatLog');
+  box.innerHTML = '';
+  chatLog.forEach(function(m){
+    const div = document.createElement('div');
+    div.className = 'msg';
+    div.textContent = (m.role === 'user' ? t('user_label') : t('assistant_label')) + '：\n' + m.text;
+    box.appendChild(div);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function setView(v){
+  window._view = v;
+  ['home','dual','multi'].forEach(function(name){
+    const el = document.getElementById('view-'+name);
+    if (el) el.className = 'view' + (name===v ? ' active' : '');
+  });
+  if (v === 'dual') { renderRoute(); renderMap(new Set([document.getElementById('fromSel').value, document.getElementById('toSel').value]), [], 'mapBox'); }
+  if (v === 'multi') { drawItinerary(true); }
+}
+
+function renderAll(){
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('.lang-select').forEach(function(sel){
+    sel.innerHTML = '';
+    Object.keys(DATA.langLabels).forEach(function(code){
+      const op = document.createElement('option');
+      op.value = code; op.textContent = DATA.langLabels[code];
+      if (code === lang) op.selected = true;
+      sel.appendChild(op);
+    });
+  });
+  document.querySelectorAll('.senior-btn-all').forEach(function(btn){
+    btn.textContent = window._senior ? t('senior_on') : t('senior_off');
+  });
+  document.getElementById('homeHeading').textContent = t('home_heading');
+  document.getElementById('homeSubtitle').textContent = t('home_subtitle');
+  document.getElementById('homePick').textContent = t('home_pick');
+  document.getElementById('homeDualTitle').textContent = t('home_dual_title');
+  document.getElementById('homeDualDesc').textContent = t('home_dual_desc');
+  document.getElementById('homeMultiTitle').textContent = t('home_multi_title');
+  document.getElementById('homeMultiDesc').textContent = t('home_multi_desc');
+  document.getElementById('enterDual').textContent = t('home_enter');
+  document.getElementById('enterMulti').textContent = t('home_enter');
+  document.getElementById('backFromDual').textContent = '← '+t('home_back');
+  document.getElementById('backFromMulti').textContent = '← '+t('home_back');
+  document.getElementById('chatInput').placeholder = t('chat_placeholder');
+  document.getElementById('mapTitle').textContent = t('map_title');
+  document.getElementById('mapCaption').textContent = t('map_caption');
+  document.getElementById('mapHint').textContent = t('map_offline_hint')+' · '+t('map_online')+' →';
+  document.getElementById('exportBtn').textContent = t('export_title');
+  document.getElementById('modeBadge').textContent = apiKey ? t('mode_online') : t('mode_offline');
+  document.getElementById('dbCount').textContent = t('sidebar_db_count',{n:DATA.spots.spots.length});
+  document.getElementById('chatCaption').textContent = t(apiKey ? 'chat_caption_online' : 'chat_caption_offline');
+  document.getElementById('offlineNotice').textContent = apiKey ? '' : t('offline_notice');
+  document.getElementById('keySummary').textContent = (lang === 'en' ? 'AI settings (optional)' : (lang === 'zh' ? 'AI 设置（可选）' : 'AI 設定（選用）'));
+  document.getElementById('keyHint').textContent = (lang === 'en'
+    ? 'The key stays in this page only; your browser connects to the API directly.'
+    : (lang === 'zh' ? '密钥只保存在当前页面内存中，浏览器直连接口，不会上传到本站。' : '金鑰只保存在當前頁面記憶體中，瀏覽器直連介面，不會上傳到本站。'));
+
+  const fromSel = document.getElementById('fromSel'), toSel = document.getElementById('toSel');
+  const oldFrom = fromSel.value || DATA.spots.spots[0].id;
+  const oldTo = toSel.value || DATA.spots.spots[DATA.spots.spots.length-1].id;
+  function fill(sel, selected){
+    sel.innerHTML = '';
+    DATA.spots.spots.filter(function(s){ return s.type === 'spot'; }).forEach(function(s){
+      const op = document.createElement('option');
+      op.value = s.id; op.textContent = sname(s);
+      if (s.id === selected) op.selected = true;
+      sel.appendChild(op);
+    });
+  }
+  fill(fromSel, oldFrom); fill(toSel, oldTo);
+
+  const faqs = document.getElementById('faqList');
+  faqs.innerHTML = DATA.faqs.map(function(f){ return '<div class="msg"><b>'+esc(loc(f,'q'))+'</b>\n'+esc(loc(f,'a'))+'</div>'; }).join('');
+
+  renderRoute();
+  document.getElementById('mapBox').innerHTML = '';
+  renderMap(new Set([document.getElementById('fromSel').value, document.getElementById('toSel').value]), [], 'mapBox');
+  renderItinerary();
+  renderChatLog();
+  setView(window._view || 'home');
+}
+
+document.querySelectorAll('.lang-select').forEach(function(sel){
+  sel.addEventListener('change', function(e){ lang = e.target.value; renderAll(); });
+});
+document.getElementById('enterDual').addEventListener('click', function(){ setView('dual'); });
+document.getElementById('enterMulti').addEventListener('click', function(){ setView('multi'); });
+document.getElementById('backFromDual').addEventListener('click', function(){ setView('home'); });
+document.getElementById('backFromMulti').addEventListener('click', function(){ setView('home'); });
+document.getElementById('fromSel').addEventListener('change', renderRoute);
+document.getElementById('toSel').addEventListener('change', renderRoute);
+document.getElementById('swapBtn').addEventListener('click', function(){
+  const a = document.getElementById('fromSel'), b = document.getElementById('toSel');
+  const tmp = a.value; a.value = b.value; b.value = tmp; renderRoute();
+});
+document.getElementById('planBtn').addEventListener('click', function(){
+  const btn = this, original = btn.textContent;
+  renderRoute();
+  btn.textContent = lang === 'en' ? 'Updated' : '已更新';
+  setTimeout(function(){ btn.textContent = original; }, 900);
+});
+document.getElementById('genItinBtn').addEventListener('click', function(){
+  replanItinerary();
+  const btn = this, original = btn.textContent;
+  btn.textContent = lang === 'en' ? 'Done' : '已完成';
+  setTimeout(function(){ btn.textContent = original; }, 900);
+});
+document.getElementById('replanBtn').addEventListener('click', function(){
+  replanItinerary();
+  const btn = this, original = btn.textContent;
+  btn.textContent = lang === 'en' ? 'Re-planned' : '已重新规划';
+  setTimeout(function(){ btn.textContent = original; }, 900);
+});
+document.getElementById('daysInput').addEventListener('change', function(){ drawItinerary(); });
+['compSel','budgetSel','paceSel'].forEach(function(id){
+  document.getElementById(id).addEventListener('change', function(){ drawItinerary(); });
+});
+document.getElementById('apiKeyInput').addEventListener('input', function(e){ apiKey = e.target.value.trim(); renderAll(); });
+
+document.querySelectorAll('.senior-btn-all').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    window._senior = !window._senior;
+    document.body.classList.toggle('senior', window._senior);
+    document.querySelectorAll('.senior-btn-all').forEach(function(b){
+      b.textContent = window._senior ? t('senior_on') : t('senior_off');
+    });
+  });
+});
+document.getElementById('exportBtn').addEventListener('click', function(){
+  if (!window._itin || !window._itin.plan || !window._itin.plan.ok){
+    alert(t('no_preference'));
+    return;
+  }
+  const p = window._itin.plan;
+  const lines = [];
+  lines.push('# '+it('itinerary_title',{days:p.days.length}));
+  lines.push(''); lines.push(p.summary); lines.push('');
+  p.days.forEach(function(day){
+    lines.push('## '+it('day_title',{day:day.day,zone:day.zone_name}));
+    lines.push('');
+    day.items.forEach(function(item){
+      lines.push('- **'+item.time+' '+item.period+' · '+item.name+'** ('+it('stay_unit',{minutes:item.stay})+')');
+      lines.push('  - '+t('map_open_hours')+'：'+(item.open_hours||''));
+      lines.push('  - '+t('map_ticket')+'：'+(item.ticket||''));
+      if (item.transport) lines.push('  - '+it('transport_label')+'：'+item.transport);
+      if (item.tip) lines.push('  - '+item.tip);
+      if (item.replaced) lines.push('  - '+item.replaced.text);
+    });
+    lines.push('');
+  });
+  lines.push('---'); lines.push(t('app_title')+' · '+t('footer'));
+  const blob = new Blob([lines.join('\n')], {type:'text/markdown;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'macao_itinerary_'+lang+'.md';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  this.textContent = lang === 'en' ? 'Exported' : (lang === 'zh' ? '已导出' : '已匯出');
+  const btn = this;
+  setTimeout(function(){ btn.textContent = t('export_title'); }, 900);
+});
+
+async function sendMessage(){
+  const input = document.getElementById('chatInput');
+  const q = input.value.trim();
+  if (!q) return;
+  chatLog.push({role:'user', text:q});
+  input.value = '';
+  renderChatLog();
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  let answer = null;
+  if (apiKey) answer = await callAI(q);
+  if (!answer) answer = (apiKey ? t('chat_error') + '\n\n' : '') + offlineAnswer(q);
+  chatLog.push({role:'assistant', text:answer});
+  renderChatLog();
+  btn.disabled = false;
+}
+document.getElementById('sendBtn').addEventListener('click', sendMessage);
+document.getElementById('chatInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') sendMessage(); });
+
+renderAll();
+</script>
+</body>
+</html>

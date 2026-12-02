@@ -1,0 +1,446 @@
+{
+  "metadata": {
+    "version": "3.0",
+    "note_zh": "以下为演示用的简化交通网络，参考中国澳门真实巴士线路与步行距离设计，仅用于路线规划演示。",
+    "note_tw": "以下為演示用的簡化交通網路，參考中國澳門真實巴士路線與步行距離設計，僅用於路線規劃演示。",
+    "note_en": "A simplified transport network for demonstration only, loosely based on real bus routes and walking distances in Macao, China."
+  },
+  "config": {
+    "bus_wait_minutes": 6,
+    "walk_speed_note": "步行时间已按一般游客步速估算"
+  },
+  "walk_links": [
+    {
+      "a": "ruins_st_paul",
+      "b": "senado_square",
+      "minutes": 6,
+      "desc_zh": "从大三巴牌坊沿大三巴街下坡步行约 6 分钟至议事亭前地",
+      "desc_tw": "從大三巴牌坊沿大三巴街下坡步行約 6 分鐘至議事亭前地",
+      "desc_en": "Walk about 6 minutes downhill along Rua de St. Paul's from the Ruins to Senado Square"
+    },
+    {
+      "a": "ruins_st_paul",
+      "b": "mount_fortress",
+      "minutes": 4,
+      "desc_zh": "从大三巴牌坊旁的石阶上行约 4 分钟至大炮台",
+      "desc_tw": "從大三巴牌坊旁的石階上行約 4 分鐘至大炮台",
+      "desc_en": "Climb the steps beside the Ruins for about 4 minutes to Mount Fortress"
+    },
+    {
+      "a": "mount_fortress",
+      "b": "senado_square",
+      "minutes": 8,
+      "desc_zh": "从大炮台经山坡步道步行约 8 分钟至议事亭前地",
+      "desc_tw": "從大炮台經山坡步道步行約 8 分鐘至議事亭前地",
+      "desc_en": "Walk about 8 minutes down the hillside path from Mount Fortress to Senado Square"
+    },
+    {
+      "a": "senado_square",
+      "b": "a_ma_temple",
+      "minutes": 14,
+      "desc_zh": "从议事亭前地沿火船头街步行约 14 分钟至妈阁庙",
+      "desc_tw": "從議事亭前地沿火船頭街步行約 14 分鐘至媽閣廟",
+      "desc_en": "Walk about 14 minutes along Rua do Guimaraes from Senado Square to A-Ma Temple"
+    },
+    {
+      "a": "ruins_st_paul",
+      "b": "rose_chapel",
+      "minutes": 5,
+      "desc_zh": "从大三巴牌坊步行约 5 分钟至玫瑰堂",
+      "desc_tw": "從大三巴牌坊步行約 5 分鐘至玫瑰堂",
+      "desc_en": "Walk 5 min from the Ruins to St. Dominic's Church"
+    },
+    {
+      "a": "rose_chapel",
+      "b": "senado_square",
+      "minutes": 3,
+      "desc_zh": "从玫瑰堂步行约 3 分钟至议事亭前地",
+      "desc_tw": "從玫瑰堂步行約 3 分鐘至議事亭前地",
+      "desc_en": "Walk 3 min from the church to Senado Square"
+    },
+    {
+      "a": "senado_square",
+      "b": "cathedral",
+      "minutes": 4,
+      "desc_zh": "从议事亭前地步行约 4 分钟至主教座堂",
+      "desc_tw": "從議事亭前地步行約 4 分鐘至主教座堂",
+      "desc_en": "Walk 4 min from Senado Square to the Cathedral"
+    },
+    {
+      "a": "cathedral",
+      "b": "largo_santo_agostinho",
+      "minutes": 5,
+      "desc_zh": "从主教座堂步行约 5 分钟至岗顶前地",
+      "desc_tw": "從主教座堂步行約 5 分鐘至崗頂前地",
+      "desc_en": "Walk 5 min from the Cathedral to Largo de Santo Agostinho"
+    },
+    {
+      "a": "largo_santo_agostinho",
+      "b": "st_lawrence",
+      "minutes": 4,
+      "desc_zh": "从岗顶前地步行约 4 分钟至圣老楞佐教堂",
+      "desc_tw": "從崗頂前地步行約 4 分鐘至聖老楞佐教堂",
+      "desc_en": "Walk 4 min to St. Lawrence's Church"
+    },
+    {
+      "a": "st_lawrence",
+      "b": "a_ma_temple",
+      "minutes": 8,
+      "desc_zh": "从圣老楞佐教堂步行约 8 分钟至妈阁庙",
+      "desc_tw": "從聖老楞佐教堂步行約 8 分鐘至媽閣廟",
+      "desc_en": "Walk 8 min from the church to A-Ma Temple"
+    },
+    {
+      "a": "a_ma_temple",
+      "b": "mandarin_house",
+      "minutes": 6,
+      "desc_zh": "从妈阁庙步行约 6 分钟至郑家大屋",
+      "desc_tw": "從媽閣廟步行約 6 分鐘至鄭家大屋",
+      "desc_en": "Walk 6 min from A-Ma Temple to the Mandarin House"
+    },
+    {
+      "a": "mount_fortress",
+      "b": "camoes_garden",
+      "minutes": 10,
+      "desc_zh": "从大炮台经山路步行约 10 分钟至白鸽巢公园",
+      "desc_tw": "從大炮台經山路步行約 10 分鐘至白鴿巢公園",
+      "desc_en": "Walk 10 min downhill to Camoes Garden"
+    },
+    {
+      "a": "camoes_garden",
+      "b": "ruins_st_paul",
+      "minutes": 8,
+      "desc_zh": "从白鸽巢公园步行约 8 分钟返回大三巴牌坊",
+      "desc_tw": "從白鴿巢公園步行約 8 分鐘返回大三巴牌坊",
+      "desc_en": "Walk 8 min back to the Ruins"
+    },
+    {
+      "a": "mount_fortress",
+      "b": "guia_lighthouse",
+      "minutes": 12,
+      "desc_zh": "从大炮台沿东望洋山步行约 12 分钟至灯塔",
+      "desc_tw": "從大炮台沿東望洋山步行約 12 分鐘至燈塔",
+      "desc_en": "Walk 12 min along Guia Hill to the lighthouse"
+    },
+    {
+      "a": "rua_da_cunha",
+      "b": "pak_tai_temple",
+      "minutes": 6,
+      "desc_zh": "从官也街步行约 6 分钟至北帝庙",
+      "desc_tw": "從官也街步行約 6 分鐘至北帝廟",
+      "desc_en": "Walk 6 min from Rua da Cunha to Pak Tai Temple"
+    },
+    {
+      "a": "pak_tai_temple",
+      "b": "our_lady_carmel",
+      "minutes": 4,
+      "desc_zh": "从北帝庙步行约 4 分钟至嘉模圣母堂",
+      "desc_tw": "從北帝廟步行約 4 分鐘至嘉模聖母堂",
+      "desc_en": "Walk 4 min to the Church of Our Lady of Carmel"
+    },
+    {
+      "a": "our_lady_carmel",
+      "b": "taipa_houses",
+      "minutes": 5,
+      "desc_zh": "从嘉模圣母堂步行约 5 分钟至龙环葡韵",
+      "desc_tw": "從嘉模聖母堂步行約 5 分鐘至龍環葡韻",
+      "desc_en": "Walk 5 min to the Taipa Houses"
+    },
+    {
+      "a": "taipa_houses",
+      "b": "rua_da_cunha",
+      "minutes": 7,
+      "desc_zh": "从龙环葡韵步行约 7 分钟返回官也街",
+      "desc_tw": "從龍環葡韻步行約 7 分鐘返回官也街",
+      "desc_en": "Walk 7 min back to Rua da Cunha"
+    },
+    {
+      "a": "venetian",
+      "b": "londoner",
+      "minutes": 6,
+      "desc_zh": "从威尼斯人经室内通道步行约 6 分钟至伦敦人",
+      "desc_tw": "從威尼斯人經室內通道步行約 6 分鐘至倫敦人",
+      "desc_en": "Walk 6 min indoors to the Londoner"
+    },
+    {
+      "a": "londoner",
+      "b": "parisian_tower",
+      "minutes": 5,
+      "desc_zh": "从伦敦人步行约 5 分钟至巴黎人铁塔",
+      "desc_tw": "從倫敦人步行約 5 分鐘至巴黎人鐵塔",
+      "desc_en": "Walk 5 min to the Parisian Tower"
+    },
+    {
+      "a": "parisian_tower",
+      "b": "studio_city",
+      "minutes": 7,
+      "desc_zh": "从巴黎人铁塔步行约 7 分钟至新濠影汇",
+      "desc_tw": "從巴黎人鐵塔步行約 7 分鐘至新濠影匯",
+      "desc_en": "Walk 7 min to Studio City"
+    },
+    {
+      "a": "coloane_village",
+      "b": "tam_kung_temple",
+      "minutes": 4,
+      "desc_zh": "从路环市区步行约 4 分钟至谭公庙",
+      "desc_tw": "從路環市區步行約 4 分鐘至譚公廟",
+      "desc_en": "Walk 4 min to Tam Kung Temple"
+    },
+    {
+      "a": "coloane_village",
+      "b": "andrews",
+      "minutes": 2,
+      "desc_zh": "从路环市区步行约 2 分钟至安德鲁饼店",
+      "desc_tw": "從路環市區步行約 2 分鐘至安德魯餅店",
+      "desc_en": "Walk 2 min to Lord Stow's Bakery"
+    },
+    {
+      "a": "black_sand_beach",
+      "b": "bamboo_bay",
+      "minutes": 15,
+      "desc_zh": "从黑沙海滩沿海岸步行约 15 分钟至竹湾海滩",
+      "desc_tw": "從黑沙海灘沿海岸步行約 15 分鐘至竹灣海灘",
+      "desc_en": "Walk 15 min along the coast to Bamboo Bay"
+    },
+    {
+      "a": "black_sand_beach",
+      "b": "coloane_seafood",
+      "minutes": 3,
+      "desc_zh": "从黑沙海滩步行约 3 分钟至海边葡国菜餐厅",
+      "desc_tw": "從黑沙海灘步行約 3 分鐘至海邊葡國菜餐廳",
+      "desc_en": "Walk 3 min to the seaside restaurant"
+    },
+    {
+      "a": "coloane_village",
+      "b": "coloane_lighthouse",
+      "minutes": 12,
+      "desc_zh": "从路环市区步行约 12 分钟至路环灯塔",
+      "desc_tw": "從路環市區步行約 12 分鐘至路環燈塔",
+      "desc_en": "Walk 12 min to the Coloane Lighthouse"
+    },
+    {
+      "a": "coloane_village",
+      "b": "seac_pai_van",
+      "minutes": 10,
+      "desc_zh": "从路环市区步行约 10 分钟至石排湾郊野公园",
+      "desc_tw": "從路環市區步行約 10 分鐘至石排灣郊野公園",
+      "desc_en": "Walk 10 min to Seac Pai Van Park"
+    },
+    {
+      "a": "bamboo_bay",
+      "b": "bamboo_bbq",
+      "minutes": 2,
+      "desc_zh": "从竹湾海滩步行约 2 分钟至竹湾烧烤",
+      "desc_tw": "從竹灣海灘步行約 2 分鐘至竹灣燒烤",
+      "desc_en": "Walk 2 min to the BBQ restaurant"
+    },
+    {
+      "a": "ruins_st_paul",
+      "b": "margarets",
+      "minutes": 6,
+      "desc_zh": "从大三巴牌坊步行约 6 分钟至玛嘉烈蛋挞",
+      "desc_tw": "從大三巴牌坊步行約 6 分鐘至瑪嘉烈蛋撻",
+      "desc_en": "Walk 6 min to Margaret's Cafe"
+    },
+    {
+      "a": "senado_square",
+      "b": "yee_shun",
+      "minutes": 2,
+      "desc_zh": "从议事亭前地步行约 2 分钟至义顺牛奶公司",
+      "desc_tw": "從議事亭前地步行約 2 分鐘至義順牛奶公司",
+      "desc_en": "Walk 2 min to Yee Shun Milk Company"
+    }
+  ],
+  "bus_lines": [
+    {
+      "id": "L3",
+      "number": "3",
+      "name_zh": "3 路巴士",
+      "name_tw": "3 路巴士",
+      "name_en": "Bus Route 3",
+      "color": "#1f7a6b",
+      "stops": [
+        "a_ma_temple",
+        "senado_square",
+        "ruins_st_paul"
+      ],
+      "minutes": [
+        7,
+        5
+      ]
+    },
+    {
+      "id": "L10",
+      "number": "10",
+      "name_zh": "10 路巴士",
+      "name_tw": "10 路巴士",
+      "name_en": "Bus Route 10",
+      "color": "#c1663f",
+      "stops": [
+        "a_ma_temple",
+        "senado_square",
+        "rua_da_cunha"
+      ],
+      "minutes": [
+        7,
+        20
+      ]
+    },
+    {
+      "id": "L11",
+      "number": "11",
+      "name_zh": "11 路巴士",
+      "name_tw": "11 路巴士",
+      "name_en": "Bus Route 11",
+      "color": "#2b6e8f",
+      "stops": [
+        "senado_square",
+        "mount_fortress",
+        "rua_da_cunha"
+      ],
+      "minutes": [
+        5,
+        22
+      ]
+    },
+    {
+      "id": "L21A",
+      "number": "21A",
+      "name_zh": "21A 路巴士",
+      "name_tw": "21A 路巴士",
+      "name_en": "Bus Route 21A",
+      "color": "#7a5aa0",
+      "stops": [
+        "ruins_st_paul",
+        "senado_square",
+        "rua_da_cunha"
+      ],
+      "minutes": [
+        5,
+        24
+      ]
+    },
+    {
+      "id": "L2",
+      "number": "2",
+      "name_zh": "2 路巴士",
+      "name_tw": "2 路巴士",
+      "name_en": "Bus Route 2",
+      "color": "#3f7d58",
+      "stops": [
+        "a_ma_temple",
+        "st_lawrence",
+        "senado_square",
+        "cathedral",
+        "ruins_st_paul"
+      ],
+      "minutes": [
+        6,
+        7,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "L6",
+      "number": "6",
+      "name_zh": "6 路巴士",
+      "name_tw": "6 路巴士",
+      "name_en": "Bus Route 6",
+      "color": "#8a5a2b",
+      "stops": [
+        "a_ma_temple",
+        "senado_square",
+        "camoes_garden",
+        "guia_lighthouse"
+      ],
+      "minutes": [
+        7,
+        5,
+        10
+      ]
+    },
+    {
+      "id": "L15",
+      "number": "15",
+      "name_zh": "15 路巴士",
+      "name_tw": "15 路巴士",
+      "name_en": "Bus Route 15",
+      "color": "#b5495b",
+      "stops": [
+        "senado_square",
+        "taipa_houses",
+        "our_lady_carmel",
+        "rua_da_cunha"
+      ],
+      "minutes": [
+        16,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "L25",
+      "number": "25",
+      "name_zh": "25 路巴士",
+      "name_tw": "25 路巴士",
+      "name_en": "Bus Route 25",
+      "color": "#4a6fa5",
+      "stops": [
+        "a_ma_temple",
+        "senado_square",
+        "rua_da_cunha",
+        "coloane_village",
+        "black_sand_beach"
+      ],
+      "minutes": [
+        7,
+        18,
+        15,
+        10
+      ]
+    },
+    {
+      "id": "L26A",
+      "number": "26A",
+      "name_zh": "26A 路巴士",
+      "name_tw": "26A 路巴士",
+      "name_en": "Bus Route 26A",
+      "color": "#6b4c9a",
+      "stops": [
+        "ruins_st_paul",
+        "senado_square",
+        "rua_da_cunha",
+        "venetian",
+        "coloane_village",
+        "black_sand_beach"
+      ],
+      "minutes": [
+        5,
+        18,
+        8,
+        15,
+        10
+      ]
+    },
+    {
+      "id": "LMT1",
+      "number": "MT1",
+      "name_zh": "MT1 路巴士",
+      "name_tw": "MT1 路巴士",
+      "name_en": "Bus Route MT1",
+      "color": "#2c7a7b",
+      "stops": [
+        "senado_square",
+        "golden_lotus",
+        "venetian",
+        "londoner"
+      ],
+      "minutes": [
+        6,
+        12,
+        5
+      ]
+    }
+  ]
+}
